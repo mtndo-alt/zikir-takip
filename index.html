@@ -100,6 +100,10 @@ details p { font-size: 14px; }
 :root[data-palette="red"] { --bg: #1f0f12; --card: #2c161b; --fg: #f8ece9; --muted: #c3a6a0; --line: #4a2a30; --accent: #f29bb8; --accent-fg: #2a0c08; color-scheme: dark; }
 :root[data-palette="red"] #zik-tap { background: #f4b6c8 !important; color: #2a0c08 !important; }
 :root[data-palette="red"] .tap { background: #f4b6c8; color: #2a0c08; font-weight: 700; border: 0; }
+:root[data-palette="gray"] { --bg: #2b2d31; --card: #3a3d43; --fg: #ececec; --muted: #a9adb4; --line: #4d5159; --accent: #f08a3c; --accent-fg: #1f1206; color-scheme: dark; }
+:root[data-palette="gray"] .tap { color: #f08a3c; font-weight: 700; border-color: #f08a3c; }
+:root[data-palette="gray"] #zik-tap { background: #f08a3c !important; color: #1f1206 !important; }
+:root[data-palette="gray"] #zik-count { color: #f08a3c !important; }
 footer { color: var(--muted); font-size: 12px; text-align: center; }
 .gear { justify-self: end; width: 52px; height: 52px; min-width: 52px; padding: 0; border-radius: 50%; border: 0; font-size: 22px; background: var(--accent); color: var(--accent-fg); box-shadow: 0 2px 8px rgba(0,0,0,.25); z-index: 15; }
 [hidden] { display: none !important; }
@@ -117,6 +121,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       <option value="navy">Lacivert</option>
       <option value="green">Yeşil</option>
       <option value="red">Kırmızı</option>
+      <option value="gray">Gri</option>
     </select>
     <select id="lang" aria-label="Dil">
       <option value="tr">Türkçe</option>
@@ -729,13 +734,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       ss[sid] = Math.max(0, nv);
       save(current, ss); renderDay(); return;
     }
-    if (b.dataset.zik) {
-      var zid = b.dataset.zik;
-      if (zikPending && zikPending.id === zid) { clearTimeout(zikPending.t); zikPending = null; openZik(zid); return; }
-      if (zikPending) clearTimeout(zikPending.t);
-      zikPending = { id: zid, t: setTimeout(function () { zikPending = null; quickInc(zid, 1); }, 280) };
-      return;
-    }
+    if (b.dataset.zik) { openZik(b.dataset.zik); return; }
     var s = load(current);
     if (b.dataset.inc) {
       var it = find(b.dataset.inc);

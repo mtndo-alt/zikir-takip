@@ -288,6 +288,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   function cfgGet() { try { return JSON.parse(localStorage.getItem("recep-cfg")) || {}; } catch (e) { return {}; } }
   function cfgSave(c) { try { localStorage.setItem("recep-cfg", JSON.stringify(c)); } catch (e) {} }
   function list() { var c = cfgGet(); return ALL.concat(c.extra || []); }
+  var DEFAULT_ON = ["ayetelkursi", "tevhid", "salavat", "istigfar"];
+  function isVis(id) { var v = cfgGet().vis; if (v && Object.prototype.hasOwnProperty.call(v, id)) return !!v[id]; return DEFAULT_ON.indexOf(id) >= 0; }
   function find(id) { var L = list(); for (var i = 0; i < L.length; i++) { if (L[i].id === id) return L[i]; } return null; }
   function decade(d) { return d <= 10 ? 0 : d <= 20 ? 1 : 2; }
   var MN = { tr: ["Recep", "Şaban", "Ramazan"], fr: ["Recep", "Chaabane", "Ramadan"], de: ["Radschab", "Schaban", "Ramadan"], en: ["Rajab", "Sha'ban", "Ramadan"] };
@@ -385,8 +387,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
         '<input type="number" min="0" class="cnt" id="set-' + it.id + '" placeholder="' + t("count") + '">' +
         '<button data-setbtn="' + it.id + '">' + t("setBtn") + '</button>' +
         '<button data-reset="' + it.id + '">' + t("reset") + '</button>' +
-        '<button data-inc="' + it.id + '" data-step="1" aria-label="+1">+1</button>' +
         '<button data-inc="' + it.id + '" data-step="-1" aria-label="' + t("minus") + '">' + t("minus") + '</button>' +
+        '<button data-inc="' + it.id + '" data-step="1" aria-label="+1">+1</button>' +
       '</div></div>';
   }
 
@@ -442,7 +444,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     for (var k = 1; k <= 30; k++) { sum += getVal(load(k), "tevhid"); }
 
     var cfg = cfgGet();
-    var L = list().filter(function (x, idx) { return idx < 2 || !(cfg.hidden || {})[x.id]; });
+    var L = list().filter(function (x, idx) { return idx < 2 || isVis(x.id); });
     for (var i = 2; i < L.length; i++) {
       var it = L[i];
       html += '<section class="card" id="sec-' + it.id + '"><h2>' + it.label + ' <small>' + t("target") + ' ' + it.n + '</small></h2>';
@@ -456,15 +458,12 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     var sett = '<section class="card"><h2>' + t("settings") + '</h2>';
     list().slice(2).forEach(function (x) {
       var isExtra = (cfg.extra || []).some(function (e) { return e.id === x.id; });
-      sett += '<div class="check"><label><input type="checkbox" data-show="' + x.id + '"' + (cfg.hidden && cfg.hidden[x.id] ? "" : " checked") + '> <span>' + x.label + ' (' + x.n + ')</span></label>' + (isExtra ? ' <button data-remove="' + x.id + '">' + t("remove") + '</button>' : '') + '</div>';
+      sett += '<div class="check"><label><input type="checkbox" data-show="' + x.id + '"' + (isVis(x.id) ? " checked" : "") + '> <span>' + x.label + ' (' + x.n + ')</span></label>' + (isExtra ? ' <button data-remove="' + x.id + '">' + t("remove") + '</button>' : '') + '</div>';
     });
     sett += '<div class="addrow"><input id="new-name" type="text" placeholder="' + t("name") + '"><input id="new-n" type="number" min="1" placeholder="' + t("count") + '"><button id="add-btn" class="primary">' + t("add") + '</button></div></section>';
     document.getElementById("cards").innerHTML = html + juzCard() + sett;
     (function () { var cc = document.getElementById("cards"); ["sec-fatiha", "sec-tevhid", "sec-namaz", "sec-sureler"].forEach(function (id) { var el = document.getElementById(id); if (el) cc.insertBefore(el, cc.firstChild); }); })();
 
-    ["fettah", "rezzak", "fettahrezzak", "latif", "selam", "rahim", "rauf", "hallel"].forEach(function (id) {
-      document.querySelectorAll("#sec-" + id + " button, #sec-" + id + " input").forEach(function (e) { e.disabled = true; });
-    });
     var done = 0, all = L.length + (mi === 0 ? 1 : 0);
     L.forEach(function (it) { if (getVal(s, it.id) >= it.n) done++; });
     if (s.namaz) done++;
@@ -495,7 +494,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
 
   function dayPct(d) {
     var s = load(d), cf = cfgGet();
-    var L = list().filter(function (x, idx) { return idx < 2 || !(cf.hidden || {})[x.id]; });
+    var L = list().filter(function (x, idx) { return idx < 2 || isVis(x.id); });
     var done = 0;
     L.forEach(function (it) { if (getVal(s, it.id) >= it.n) done++; });
     return { done: done, all: L.length };
@@ -654,8 +653,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       return;
     }
     if (e.target.dataset.show) {
-      var cc = cfgGet(); cc.hidden = cc.hidden || {};
-      if (e.target.checked) delete cc.hidden[e.target.dataset.show]; else cc.hidden[e.target.dataset.show] = true;
+      var cc = cfgGet(); cc.vis = cc.vis || {};
+      cc.vis[e.target.dataset.show] = e.target.checked;
       cfgSave(cc); renderDay(); return;
     }
     var k = e.target.dataset.check;

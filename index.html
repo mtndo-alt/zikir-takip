@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Recep ibadet programı</title>
+<title>Recep-i Şerif ibadet programı</title>
 <meta name="claude:search" content="Recep ayı için günlük ibadet programı: hâcet namazı, Fâtiha ve İhlâs, kelime-i tevhid, salavat, istiğfâr ve esma zikirleri için tık tık sayaçlar. Türkçe ve Fransızca arayüz, Fazilet Takvimi metinlerine dayanır.">
 <style>
 :root {
@@ -169,7 +169,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
 (function () {
   var TX = {
     tr: {
-      title: "Recep ibadet programı",
+      title: "Recep-i Şerif ibadet programı",
       sub: "Günü seç. İşaretlediklerin bu tarayıcıda kalır.",
       anchorSet: "Bu günü bugün olarak kaydet",
       anchorNone: "Kayıtlı gün yok. Sayfa 4. günde açılır.",
@@ -194,7 +194,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       settings: "Okumalar (ayarlar)", add: "Ekle", name: "İsim", count: "Adet", remove: "Kaldır", setBtn: "Kaydet", done: "tamamlandı", recited: "okundu"
     },
     fr: {
-      title: "Recep ibadet programı",
+      title: "Recep-i Şerif ibadet programı",
       sub: "Choisis le jour. Ce que tu coches reste dans ce navigateur.",
       anchorSet: "Enregistrer ce jour comme « aujourd'hui »",
       anchorNone: "Aucun jour enregistré. La page s'ouvre sur le jour 4.",
@@ -428,7 +428,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
 
   function applyStatic() {
     document.documentElement.lang = lang;
-    document.getElementById("t-title").textContent = t("title");
+    var ttl = ["Recep-i Şerif", "Şaban-ı Şerif", "Ramazan-ı Şerif"][mi] + " ibadet programı";
+    document.getElementById("t-title").textContent = ttl; document.title = ttl;
     document.getElementById("t-sub").textContent = t("sub");
     document.getElementById("prev").textContent = "←";
     document.getElementById("prev").setAttribute("aria-label", t("prev"));

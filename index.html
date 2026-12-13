@@ -1,10 +1,11 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
 <title>Recep ibadet programı</title>
-<meta name="description" content="Recep ayı için günlük ibadet programı: hâcet namazı, Fâtiha ve İhlâs, kelime-i tevhid, salavat, istiğfâr ve esma zikirleri için tık tık sayaçlar. Türkçe ve Fransızca arayüz.">
+<meta name="claude:search" content="Recep ayı için günlük ibadet programı: hâcet namazı, Fâtiha ve İhlâs, kelime-i tevhid, salavat, istiğfâr ve esma zikirleri için tık tık sayaçlar. Türkçe ve Fransızca arayüz, Fazilet Takvimi metinlerine dayanır.">
 <style>
 :root {
   --bg: #f5f3ee; --card: #ffffff; --fg: #1c1f1d; --muted: #666b64;
@@ -21,7 +22,6 @@
   --bg: #14161a; --card: #1c2025; --fg: #eceae4; --muted: #a3a79f;
   --line: #343940; --accent: #7cc7a7; --accent-fg: #10231b; color-scheme: dark;
 }
-* { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--fg);
   font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -62,7 +62,6 @@ details summary { cursor: pointer; color: var(--accent); font-size: 14px; }
 details p { font-size: 14px; }
 .arabic-ish { font-size: 14px; line-height: 1.7; }
 .overlay { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); text-align: center; }
-.overlay[hidden] { display: none; }
 .overlay .count { font-size: 72px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
 .big { width: min(72vw, 300px); height: min(72vw, 300px); border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-fg); font-size: 28px; font-weight: 600; }
 .ticker { width: 100%; cursor: pointer; overflow: hidden; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; background: var(--card); padding: 8px 0; }
@@ -71,13 +70,13 @@ details p { font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .ticker-in { animation: none; padding-left: 14px; } }
 .addrow { display: flex; gap: 8px; flex-wrap: wrap; }
 .addrow input { min-height: 40px; min-width: 0; flex: 1 1 120px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; }
+.counter-btns { align-items: center; flex-wrap: nowrap; gap: 6px; }
+.counter-btns button { padding: 0 8px; min-width: 40px; font-size: 13px; }
+.cnt { min-height: 40px; min-width: 0; width: 80px; flex: 0 0 80px; padding: 0 6px !important; font-size: 13px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; }
 .cal { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .cal button { min-height: 58px; min-width: 0; padding: 4px 0; border-radius: 10px; display: grid; place-items: center; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .cal button span { font-size: 16px; font-weight: 600; }
 .cal button small { font-size: 11px; opacity: .85; }
-.counter-btns { align-items: center; flex-wrap: nowrap; gap: 6px; }
-.counter-btns button { padding: 0 8px; min-width: 40px; font-size: 13px; }
-.cnt { min-height: 40px; min-width: 0; width: 80px; flex: 0 0 80px; padding: 0 6px; font: inherit; font-size: 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
 :root[data-palette="navy"] { --bg: #0e1729; --card: #16213a; --fg: #f4ecd8; --muted: #a7b1c6; --line: #2b3a5c; --accent: #d4a84b; --accent-fg: #1a1405; color-scheme: dark; }
 :root[data-palette="green"] { --bg: #0f1f19; --card: #17302a; --fg: #eef5ee; --muted: #a6bfb3; --line: #2b4a40; --accent: #7fd3a0; --accent-fg: #0b2016; color-scheme: dark; }
 :root[data-palette="green"] #zik-tap { background: #a8e6c3 !important; color: #0b2016 !important; }
@@ -105,18 +104,21 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     <select id="lang" aria-label="Dil">
       <option value="tr">Türkçe</option>
       <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="en">English</option>
     </select>
   </header>
 
   <div class="daybar">
-    <button id="prev" type="button"></button>
+    <select id="month" aria-label="Ay"></select>
+    <button id="prev"></button>
     <select id="day"></select>
-    <button id="next" type="button"></button>
+    <button id="next"></button>
     <span class="progress" id="progress"></span>
   </div>
 
   <div class="anchor">
-    <button id="anchor-btn" type="button"></button>
+    <button id="anchor-btn"></button>
     <span class="note" id="anchor-info"></span>
     <button id="cal-btn" type="button"></button>
   </div>
@@ -138,9 +140,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     <div class="count" id="zik-count">0</div>
     <p class="note" id="zik-target"></p>
     <div class="bar" style="width:min(72vw,300px)"><i id="zik-bar"></i></div>
-    <button class="big" id="zik-tap" type="button"></button>
-    <button id="zik-lock" type="button"></button>
-    <button id="zik-close" type="button"></button>
+    <button class="big" id="zik-tap"></button>
+    <button id="zik-lock"></button>
+    <button id="zik-close"></button>
   </div>
 
   <footer id="t-foot"></footer>
@@ -157,23 +159,22 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       anchorSaved: "Açılışta gösterilen gün:",
       day: "Recep {n}. gün",
       prev: "Önceki gün", next: "Sonraki gün", pick: "Recep gününü seç",
-      cal: "Takvim", calTitle: "Recep takvimi",
       sureler: "Sureler", yapildi: "yapıldı mı",
       yasin: "Yasin Şerif", mulk: "Mülk Suresi", vakia: "Vâkıa Suresi",
       namaz: "Hâcet namazı",
       namazDesc: "10 rekât, her 2 rekâtta bir selâm (5 selâm). Her rekâtta 1 Fâtiha, 3 Kul yâ eyyühe’l-kâfirûn, 3 İhlâs. Akşam veya yatsı namazından sonra kılınabilir; Cuma ve Pazartesi geceleri ile teheccüd vaktinde daha faziletlidir.",
-      namazDone: "Namaz kılındı",
+      namazDone: "Namaz kılındı", namazDetay: "Nasıl kılınır",
       niyet: "Niyet ve duâ", niyetLbl: "Niyet:", duaLbl: "Namazdan sonra 11 defa:",
       fatihaTitle: "Fâtiha ve İhlâs",
       fatihaNote: "7 defa Fâtiha, ardından 100 defa İhlâs.",
       ikhlasNote: "İhlâs 100 defa okunur.",
       tevhidNote: "Recep’in 1’inden Kadir Gecesi’ne (Ramazan 27) kadar her gün. Her 100’ün 99’u: Lâ ilâhe illallâh. 100’üncüsü: Lâ ilâhe illallâh Muhammedün Resûlullâh.",
-      total: "Toplam (Recep 1–30):",
-      tap: "Tık", minus: "−1", reset: "Sıfırla", target: "hedef",
+      total: "Toplam (1–30):",
+      tap: "Tık", minus: "−1", reset: "Sıfırla", target: "hedef", remain: "kalan:", hatim: "Hatim:", completed: "tamamlanan:", juzTitle: "Kur'an cüzleri", juzPage: "sayfa", juzLast: "Son kalınan:",
       lock: "Kilitle", unlock: "Kilidi aç", locked: "Kilitli", close: "Kapat",
-      others: "Şaban ve Ramazan", othersNote: "Bu aylara ait namazlar ve dualar henüz eklenmedi.",
+      cal: "Takvim", calTitle: "Recep takvimi", others: "Şaban ve Ramazan", othersNote: "Bu aylara ait namazlar ve dualar henüz eklenmedi.",
       foot: "Kaynak: Duâ ve İbâdetler, Fazilet Neşriyat.",
-      settings: "Okumalar (ayarlar)", add: "Ekle", name: "İsim", count: "Adet", remove: "Kaldır", setBtn: "Kaydet", done: "tamam", remain: "kalan:"
+      settings: "Okumalar (ayarlar)", add: "Ekle", name: "İsim", count: "Adet", remove: "Kaldır", setBtn: "Kaydet", done: "tamamlandı"
     },
     fr: {
       title: "Recep ibadet programı",
@@ -183,23 +184,70 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       anchorSaved: "Ouverture sur :",
       day: "Recep, jour {n}",
       prev: "Jour précédent", next: "Jour suivant", pick: "Choisir le jour de Recep",
-      cal: "Calendrier", calTitle: "Calendrier de Recep",
       sureler: "Sureler", yapildi: "lues ?",
       yasin: "Yasin Şerif", mulk: "Mülk Suresi", vakia: "Vâkıa Suresi",
       namaz: "Hâcet namazı",
       namazDesc: "10 rak'ât, un salut toutes les 2 rak'ât (5 saluts). Dans chaque rak'ât : 1 Fâtiha, 3 Kul yâ eyyühe’l-kâfirûn, 3 İhlâs. Peut se faire après la prière du soir ou de la nuit ; plus méritoire les nuits de jeudi et de lundi et à l'heure du tahajjud.",
-      namazDone: "Prière accomplie",
+      namazDone: "Prière accomplie", namazDetay: "Comment la faire",
       niyet: "Intention et invocation", niyetLbl: "Intention :", duaLbl: "Après la prière, 11 fois :",
       fatihaTitle: "Fâtiha et İhlâs",
       fatihaNote: "7 Fâtiha, puis 100 İhlâs.",
       ikhlasNote: "100 İhlâs par jour.",
       tevhidNote: "Du 1er de Recep jusqu'à la nuit du Destin (27 de Ramadan), chaque jour. Sur chaque 100 : 99 fois Lâ ilâhe illallâh, et la 100e : Lâ ilâhe illallâh Muhammedün Resûlullâh.",
-      total: "Total (Recep 1–30) :",
-      tap: "Tık", minus: "−1", reset: "Remettre à 0", target: "objectif",
+      total: "Total (1–30) :",
+      tap: "Tık", minus: "−1", reset: "Remettre à 0", target: "objectif", remain: "reste :", hatim: "Khatm :", completed: "accomplis :", juzTitle: "Cuz du Coran", juzPage: "page", juzLast: "Dernier arrêt :",
       lock: "Verrouiller", unlock: "Déverrouiller", locked: "Verrouillé", close: "Fermer",
-      others: "Chaabane et Ramazan", othersNote: "Les prières et duâs de ces mois ne sont pas encore ajoutés.",
+      cal: "Calendrier", calTitle: "Calendrier de Recep", others: "Chaabane et Ramazan", othersNote: "Les prières et duâs de ces mois ne sont pas encore ajoutés.",
       foot: "Source : Duâ ve İbâdetler, Fazilet Neşriyat.",
-      settings: "Récitations (réglages)", add: "Ajouter", name: "Nom", count: "Nombre", remove: "Retirer", setBtn: "Enregistrer", done: "faits", remain: "reste :"
+      settings: "Récitations (réglages)", add: "Ajouter", name: "Nom", count: "Nombre", remove: "Retirer", setBtn: "Enregistrer", done: "fait"
+    },
+    de: {
+      title: "Recep-Gebetsprogramm",
+      sub: "Wähle den Tag. Was du markierst, bleibt in diesem Browser gespeichert.",
+      anchorSet: "Diesen Tag als heute speichern",
+      anchorNone: "Kein Tag gespeichert. Die Seite öffnet sich am 4. Tag.",
+      anchorSaved: "Geöffnet am:",
+      prev: "Vorheriger Tag", next: "Nächster Tag", pick: "Recep-Tag wählen",
+      sureler: "Suren", yapildi: "gelesen?",
+      yasin: "Yasin-Sure", mulk: "Mulk-Sure", vakia: "Waqi'a-Sure",
+      namaz: "Hadschet-Gebet",
+      namazDesc: "10 Rak'a, ein Salam nach je 2 Rak'a (5 Salam). In jeder Rak'a: 1 Fatiha, 3 mal Kul ya ayyuhal-kafirun, 3 mal Ichlas. Kann nach dem Abend- oder Nachtgebet verrichtet werden; besonders verdienstvoll in den Nächten von Donnerstag und Montag sowie zur Tahadschdschud-Zeit.",
+      namazDone: "Gebet verrichtet", namazDetay: "Wie verrichtet man es",
+      niyet: "Absicht und Bittgebet", niyetLbl: "Absicht:", duaLbl: "Nach dem Gebet 11 mal:",
+      fatihaTitle: "Fatiha und Ichlas",
+      fatihaNote: "7 mal Fatiha, danach 100 mal Ichlas.",
+      ikhlasNote: "Ichlas 100 mal lesen.",
+      tevhidNote: "Vom 1. Recep bis zur Nacht der Bestimmung (27. Ramadan), jeden Tag. Bei jeweils 100: 99 mal La ilaha illallah, und das 100. Mal: La ilaha illallah Muhammadun Rasulullah.",
+      total: "Gesamt (1–30):",
+      tap: "Tippen", minus: "−1", reset: "Zurücksetzen", target: "Ziel", remain: "übrig:", hatim: "Hatim:", completed: "abgeschlossen:", juzTitle: "Koran-Abschnitte (Dschuz)", juzPage: "Seite", juzLast: "Letzte Stelle:",
+      lock: "Sperren", unlock: "Entsperren", locked: "Gesperrt", close: "Schließen",
+      cal: "Kalender", calTitle: "Recep-Kalender", others: "Schaban und Ramadan", othersNote: "Gebete und Bittgebete für diese Monate sind noch nicht hinzugefügt.",
+      foot: "Quelle: Duâ ve İbâdetler, Fazilet Neşriyat.",
+      settings: "Lesungen (Einstellungen)", add: "Hinzufügen", name: "Name", count: "Anzahl", remove: "Entfernen", setBtn: "Speichern", done: "erledigt"
+    },
+    en: {
+      title: "Recep worship programme",
+      sub: "Choose the day. What you tick stays in this browser.",
+      anchorSet: "Save this day as today",
+      anchorNone: "No day saved. The page opens on day 4.",
+      anchorSaved: "Opens on:",
+      prev: "Previous day", next: "Next day", pick: "Choose the day of Rajab",
+      sureler: "Surahs", yapildi: "read?",
+      yasin: "Surah Yasin", mulk: "Surah Mulk", vakia: "Surah Waqi'a",
+      namaz: "Hajat prayer",
+      namazDesc: "10 rak'ahs, one salam after every 2 rak'ahs (5 salams). In each rak'ah: 1 Fatiha, 3 times Qul ya ayyuhal-kafirun, 3 times Ikhlas. Can be prayed after the evening or night prayer; more virtuous on Thursday and Monday nights and at the time of tahajjud.",
+      namazDone: "Prayer done", namazDetay: "How to pray it",
+      niyet: "Intention and supplication", niyetLbl: "Intention:", duaLbl: "After the prayer, 11 times:",
+      fatihaTitle: "Fatiha and Ikhlas",
+      fatihaNote: "7 times Fatiha, then 100 times Ikhlas.",
+      ikhlasNote: "Read Ikhlas 100 times.",
+      tevhidNote: "From the 1st of Rajab until the Night of Power (27 Ramadan), every day. For every 100: 99 times La ilaha illallah, and the 100th: La ilaha illallah Muhammadur Rasulullah.",
+      total: "Total (1–30):",
+      tap: "Tap", minus: "−1", reset: "Reset", target: "goal", remain: "left:", hatim: "Khatm:", completed: "completed:", juzTitle: "Quran juz", juzPage: "page", juzLast: "Last stop:",
+      lock: "Lock", unlock: "Unlock", locked: "Locked", close: "Close",
+      cal: "Calendar", calTitle: "Rajab calendar", others: "Sha'ban and Ramadan", othersNote: "Prayers and supplications for these months are not added yet.",
+      foot: "Source: Duâ ve İbâdetler, Fazilet Neşriyat.",
+      settings: "Recitations (settings)", add: "Add", name: "Name", count: "Count", remove: "Remove", setBtn: "Save", done: "done"
     }
   };
 
@@ -215,6 +263,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     { id: "ikhlas", label: "İhlâs", n: 100 },
     { id: "ayetelkursi", label: "Ayetel Kürsi", n: 313 },
     { id: "tevhid", label: "Kelime-i tevhid", n: 1200 },
+    { id: "munciye", label: "Salât-ı Münciye", n: 1000 },
+    { id: "nariye", label: "Salât-ı Nâriye", n: 4444 },
     { id: "salavat", label: "Salavat-ı şerîfe", n: 100 },
     { id: "istigfar", label: "İstiğfâr-ı şerîf", n: 100 },
     { id: "fettah", label: "Ya Fettah", n: 489 },
@@ -239,31 +289,51 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   function list() { var c = cfgGet(); return ALL.concat(c.extra || []); }
   function find(id) { var L = list(); for (var i = 0; i < L.length; i++) { if (L[i].id === id) return L[i]; } return null; }
   function decade(d) { return d <= 10 ? 0 : d <= 20 ? 1 : 2; }
-  function dayLabel(d) { return t("day").replace("{n}", d); }
+  var MN = { tr: ["Recep", "Şaban", "Ramazan"], fr: ["Recep", "Chaabane", "Ramadan"], de: ["Radschab", "Schaban", "Ramadan"], en: ["Rajab", "Sha'ban", "Ramadan"] };
+  var MKEY = ["", "saban-", "ramazan-"];
+  var mi = 0;
+  function P() { return MKEY[mi]; }
+  function dayLabel(d) {
+    var n = MN[lang][mi];
+    var forms = { tr: n + " " + d + ". gün", fr: n + ", jour " + d, de: n + ", Tag " + d, en: n + ", day " + d };
+    return forms[lang] || forms.tr;
+  }
   function getVal(s, id) { return typeof s[id] === "number" ? s[id] : 0; }
 
   function load(d) {
-    try { var raw = localStorage.getItem("recep-programme-" + d); return raw ? JSON.parse(raw) : {}; }
+    try { var raw = localStorage.getItem("recep-" + P() + "programme-" + d); return raw ? JSON.parse(raw) : {}; }
     catch (e) { return {}; }
   }
+  function cyc(id) {
+    try { return parseInt(localStorage.getItem("recep-cyc-" + id), 10) || 0; } catch (e) { return 0; }
+  }
+  function wrapCycles(s) {
+    list().forEach(function (it) {
+      if (it.id === "tevhid") return;
+      var v = getVal(s, it.id);
+      if (v >= it.n) {
+        try { localStorage.setItem("recep-cyc-" + it.id, String(cyc(it.id) + Math.floor(v / it.n))); } catch (e) {}
+        s[it.id] = v % it.n;
+      }
+    });
+  }
   function save(d, s) {
-    try { localStorage.setItem("recep-programme-" + d, JSON.stringify(s)); } catch (e) {}
+    wrapCycles(s);
+    try { localStorage.setItem("recep-" + P() + "programme-" + d, JSON.stringify(s)); } catch (e) {}
     pushDay(d, s);
   }
-
-  /* Synchronisation : active seulement dans l'aperçu Claude (window.claude absent sur GitHub Pages). */
   var dbRef = null, uid = null;
   function pushDay(d, s) {
     if (!dbRef || !uid) return;
-    try { dbRef.doc("data/users/" + uid + "/day-" + d).set(s).catch(function () {}); } catch (e) {}
+    try { dbRef.doc("data/users/" + uid + "/day-" + P() + d).set(s).catch(function () {}); } catch (e) {}
   }
   function pullAll() {
     var jobs = [];
     for (var d = 1; d <= 30; d++) {
       (function (day) {
-        jobs.push(dbRef.doc("data/users/" + uid + "/day-" + day).get().then(function (snap) {
+        jobs.push(dbRef.doc("data/users/" + uid + "/day-" + P() + day).get().then(function (snap) {
           if (snap && snap.exists) {
-            try { localStorage.setItem("recep-programme-" + day, JSON.stringify(snap.data())); } catch (e) {}
+            try { localStorage.setItem("recep-" + P() + "programme-" + day, JSON.stringify(snap.data())); } catch (e) {}
           }
         }).catch(function () {}));
       })(d);
@@ -280,13 +350,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   }
 
   function getAnchor() {
-    try { return parseInt(localStorage.getItem("recep-anchor"), 10) || 0; } catch (e) { return 0; }
+    try { return parseInt(localStorage.getItem("recep-anchor" + (mi ? "-" + mi : "")), 10) || 0; } catch (e) { return 0; }
   }
   function setAnchor(n) {
-    try { localStorage.setItem("recep-anchor", String(n)); } catch (e) {}
+    try { localStorage.setItem("recep-anchor" + (mi ? "-" + mi : ""), String(n)); } catch (e) {}
   }
   function getLang() {
-    try { return localStorage.getItem("recep-lang") === "fr" ? "fr" : "tr"; } catch (e) { return "tr"; }
+    try { var lv = localStorage.getItem("recep-lang"); return TX[lv] ? lv : "tr"; } catch (e) { return "tr"; }
   }
   function setLang(l) {
     try { localStorage.setItem("recep-lang", l); } catch (e) {}
@@ -307,14 +377,15 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     var v = getVal(s, it.id), pct = Math.min(100, Math.round(v / it.n * 100)), hue = 270 - 130 * pct / 100;
     return '<div class="counter">' +
       '<div class="counter-top"><span>' + v + '</span><em>/ ' + it.n + '</em></div>' +
+      '<p class="note">' + t("remain") + ' ' + Math.max(0, it.n - v) + ' · ' + t("completed") + ' ' + cyc(it.id) + '</p>' +
       '<div class="bar"><i style="width:' + pct + '%;background:hsl(' + hue + ' 60% 50%)"></i></div>' +
-      '<button class="tap" type="button" data-zik="' + it.id + '">' + t("tap") + '</button>' +
+      '<button class="tap" data-zik="' + it.id + '">' + t("tap") + '</button>' +
       '<div class="counter-btns">' +
         '<input type="number" min="0" class="cnt" id="set-' + it.id + '" placeholder="' + t("count") + '">' +
-        '<button type="button" data-setbtn="' + it.id + '">' + t("setBtn") + '</button>' +
-        '<button type="button" data-reset="' + it.id + '">' + t("reset") + '</button>' +
-        '<button type="button" data-inc="' + it.id + '" data-step="1" aria-label="+1">+1</button>' +
-        '<button type="button" data-inc="' + it.id + '" data-step="-1" aria-label="' + t("minus") + '">' + t("minus") + '</button>' +
+        '<button data-setbtn="' + it.id + '">' + t("setBtn") + '</button>' +
+        '<button data-reset="' + it.id + '">' + t("reset") + '</button>' +
+        '<button data-inc="' + it.id + '" data-step="1" aria-label="+1">+1</button>' +
+        '<button data-inc="' + it.id + '" data-step="-1" aria-label="' + t("minus") + '">' + t("minus") + '</button>' +
       '</div></div>';
   }
 
@@ -341,6 +412,10 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     document.getElementById("cal-btn").textContent = t("cal");
     document.getElementById("zik-close").textContent = t("close");
     document.getElementById("lang").value = lang;
+    var ms = document.getElementById("month");
+    ms.innerHTML = MN[lang].map(function (n, i) { return '<option value="' + i + '">' + n + '</option>'; }).join("");
+    ms.value = String(mi);
+    document.getElementById("t-others").parentNode.hidden = true;
     buildDaySelect();
   }
 
@@ -350,8 +425,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     html += '<section class="card" id="sec-sureler"><h2>' + t("sureler") + ' <small>' + t("yapildi") + '</small></h2>' +
       chk("yasin", t("yasin"), s) + chk("mulk", t("mulk"), s) + chk("vakia", t("vakia"), s) + '</section>';
 
-    html += '<section class="card" id="sec-namaz"><h2>' + t("namaz") + ' <small>' + dayLabel(current) + '</small></h2>' +
-      '<p class="note">' + t("namazDesc") + '</p>' +
+    if (mi === 0) html += '<section class="card" id="sec-namaz"><h2>' + t("namaz") + ' <small>' + dayLabel(current) + '</small></h2>' +
+      '<details><summary>' + t("namazDetay") + '</summary><p class="note">' + t("namazDesc") + '</p></details>' +
       '<label class="check"><input type="checkbox" data-check="namazdec"' + (decDone(dec) ? " checked" : "") + '> <span>' + t("namazDone") + '</span></label>' +
       '<details><summary>' + t("niyet") + ' (Recep ' + DUA[dec].days + ')</summary>' +
       '<p class="arabic-ish"><strong>' + t("niyetLbl") + '</strong> ' + NIYET + '</p>' +
@@ -372,6 +447,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       html += '<section class="card" id="sec-' + it.id + '"><h2>' + it.label + ' <small>' + t("target") + ' ' + it.n + '</small></h2>';
       if (it.id === "tevhid") html += '<p class="note">' + t("tevhidNote") + '</p>';
       html += counterHTML(it, s);
+      if (it.id === "ayetelkursi") { html += '<p class="note">' + t("hatim") + ' ' + cyc("ayetelkursi") + '</p>'; }
       if (it.id === "tevhid") html += '<p class="note">' + t("total") + ' ' + sum + ' / 90 000 · ' + t("remain") + ' ' + Math.max(0, 90000 - sum).toLocaleString("fr-FR") + '</p>';
       html += '</section>';
     }
@@ -379,22 +455,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     var sett = '<section class="card"><h2>' + t("settings") + '</h2>';
     list().slice(2).forEach(function (x) {
       var isExtra = (cfg.extra || []).some(function (e) { return e.id === x.id; });
-      sett += '<div class="check"><label><input type="checkbox" data-show="' + x.id + '"' + (cfg.hidden && cfg.hidden[x.id] ? "" : " checked") + '> <span>' + x.label + ' (' + x.n + ')</span></label>' + (isExtra ? ' <button type="button" data-remove="' + x.id + '">' + t("remove") + '</button>' : '') + '</div>';
+      sett += '<div class="check"><label><input type="checkbox" data-show="' + x.id + '"' + (cfg.hidden && cfg.hidden[x.id] ? "" : " checked") + '> <span>' + x.label + ' (' + x.n + ')</span></label>' + (isExtra ? ' <button data-remove="' + x.id + '">' + t("remove") + '</button>' : '') + '</div>';
     });
-    sett += '<div class="addrow"><input id="new-name" type="text" placeholder="' + t("name") + '"><input id="new-n" type="number" min="1" placeholder="' + t("count") + '"><button id="add-btn" type="button">' + t("add") + '</button></div></section>';
-    document.getElementById("cards").innerHTML = html + sett;
+    sett += '<div class="addrow"><input id="new-name" type="text" placeholder="' + t("name") + '"><input id="new-n" type="number" min="1" placeholder="' + t("count") + '"><button id="add-btn" class="primary">' + t("add") + '</button></div></section>';
+    document.getElementById("cards").innerHTML = html + juzCard() + sett;
+    (function () { var cc = document.getElementById("cards"); ["sec-fatiha", "sec-tevhid", "sec-namaz", "sec-sureler"].forEach(function (id) { var el = document.getElementById(id); if (el) cc.insertBefore(el, cc.firstChild); }); })();
 
-    (function () {
-      var cc = document.getElementById("cards");
-      ["sec-fatiha", "sec-tevhid", "sec-namaz", "sec-sureler"].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) cc.insertBefore(el, cc.firstChild);
-      });
-    })();
-
-    var done = 0, all = L.length + 1;
+    ["fettah", "rezzak", "fettahrezzak", "latif", "selam", "rahim", "rauf", "hallel"].forEach(function (id) {
+      document.querySelectorAll("#sec-" + id + " button, #sec-" + id + " input").forEach(function (e) { e.disabled = true; });
+    });
+    var done = 0, all = L.length + (mi === 0 ? 1 : 0);
     L.forEach(function (it) { if (getVal(s, it.id) >= it.n) done++; });
-    if (decDone(dec)) done++;
+    if (s.namaz) done++;
     document.getElementById("progress").textContent = done + " / " + all + " " + t("done");
 
     daySel.value = String(current);
@@ -408,16 +480,25 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       : t("anchorNone");
     var target = current <= 10 ? 10 : current <= 20 ? 20 : 30;
     var left = target - current;
-    var msg = lang === "fr"
+    var msg = lang === "en" ? (left > 0 ? "Prayer of day " + target + " in " + left + " days" : "Today: prayer of day " + target)
+      : lang === "de" ? (left > 0 ? "Gebet von Tag " + target + " in " + left + " Tagen" : "Heute: Gebet von Tag " + target)
+      : lang === "fr"
       ? (left > 0 ? "Prière du jour " + target + " dans " + left + " jours" : "Aujourd'hui : prière du jour " + target)
       : (left > 0 ? target + ". gün namazına " + left + " gün kaldı" : "Bugün " + target + ". gün namazı");
     var sep = "   •   ";
     document.getElementById("ticker-in").textContent = msg + sep + msg + sep;
-    document.getElementById("ticker").hidden = decDone(dec);
-    if (!document.getElementById("guide-card").hidden) renderGuide();
+    document.getElementById("ticker").hidden = mi !== 0 || decDone(dec);
+    if (mi !== 0) document.getElementById("guide-card").hidden = true; else if (!document.getElementById("guide-card").hidden) renderGuide();
     if (!document.getElementById("cal").hidden) renderCal();
   }
 
+  function dayPct(d) {
+    var s = load(d), cf = cfgGet();
+    var L = list().filter(function (x, idx) { return idx < 2 || !(cf.hidden || {})[x.id]; });
+    var done = 0;
+    L.forEach(function (it) { if (getVal(s, it.id) >= it.n) done++; });
+    return { done: done, all: L.length };
+  }
   function renderCal() {
     var html = '<h2>' + t("calTitle") + '</h2><div class="cal">';
     for (var d = 1; d <= 30; d++) {
@@ -430,10 +511,25 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     document.getElementById("cal").innerHTML = html;
   }
 
+  function getJuz() {
+    try { var o = JSON.parse(localStorage.getItem("recep-juz")); if (o && o.read) return o; } catch (e) {}
+    return { read: {}, cur: 0, page: 0 };
+  }
+  function setJuz(o) { try { localStorage.setItem("recep-juz", JSON.stringify(o)); } catch (e) {} }
+  function juzCard() {
+    var j = getJuz(), grid = '';
+    for (var n = 1; n <= 30; n++) {
+      grid += '<button type="button" data-juz="' + n + '"' + (j.read[n] ? ' style="background:var(--accent);color:var(--accent-fg)"' : '') + '>' + n + '</button>';
+    }
+    return '<section class="card"><h2>' + t("juzTitle") + '</h2>' +
+      (j.cur ? '<p class="note">' + t("juzLast") + ' ' + j.cur + ' · ' + t("juzPage") + ' ' + j.page + '</p>' : '') +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px">' + grid + '</div>' +
+      '<div class="addrow"><input id="juz-cur" type="number" min="1" max="30" placeholder="Cüz"><input id="juz-page" type="number" min="1" placeholder="' + t("juzPage") + '"><button id="juz-save" type="button">' + t("setBtn") + '</button></div></section>';
+  }
   function renderGuide() {
     var dec = decade(current);
     document.getElementById("guide-card").innerHTML =
-      '<h2>' + (lang === "fr" ? "Guide de la prière" : "Namaz rehberi") + ' <small>Recep ' + DUA[dec].days + '</small></h2>' +
+      '<h2>' + (lang === "fr" ? "Guide de la prière" : lang === "en" ? "Prayer guide" : lang === "de" ? "Gebetsanleitung" : "Namaz rehberi") + ' <small>Recep ' + DUA[dec].days + '</small></h2>' +
       '<p class="note">' + t("namazDesc") + '</p>' +
       '<p class="arabic-ish"><strong>' + t("niyetLbl") + '</strong> ' + NIYET + '</p>' +
       '<p class="arabic-ish"><strong>' + t("duaLbl") + '</strong> ' + DUA[dec].text + '</p>';
@@ -478,18 +574,15 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     var b = e.target.closest("button");
     if (!b || b.disabled) return;
     if (b.id === "anchor-btn") { setAnchor(current); renderDay(); return; }
-    if (b.id === "cal-btn") {
-      var cl = document.getElementById("cal");
-      cl.hidden = !cl.hidden;
-      if (!cl.hidden) renderCal();
-      return;
+    if (b.dataset.juz) {
+      var jz = getJuz(), jn = b.dataset.juz;
+      jz.read[jn] = !jz.read[jn];
+      setJuz(jz); renderDay(); return;
     }
-    if (b.dataset.day) {
-      current = parseInt(b.dataset.day, 10);
-      document.getElementById("cal").hidden = true;
-      renderDay();
-      window.scrollTo(0, 0);
-      return;
+    if (b.id === "juz-save") {
+      var jc = parseInt(document.getElementById("juz-cur").value, 10), jp = parseInt(document.getElementById("juz-page").value, 10);
+      if (!(jc >= 1 && jc <= 30) || !(jp > 0)) return;
+      var jz2 = getJuz(); jz2.cur = jc; jz2.page = jp; setJuz(jz2); renderDay(); return;
     }
     if (b.dataset.remove) {
       var cr = cfgGet();
@@ -502,6 +595,19 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       var ca = cfgGet(); ca.extra = ca.extra || [];
       ca.extra.push({ id: "x" + Date.now(), label: nm, n: nn });
       cfgSave(ca); renderDay(); return;
+    }
+    if (b.id === "cal-btn") {
+      var cl = document.getElementById("cal");
+      cl.hidden = !cl.hidden;
+      if (!cl.hidden) renderCal();
+      return;
+    }
+    if (b.dataset.day) {
+      current = parseInt(b.dataset.day, 10);
+      document.getElementById("cal").hidden = true;
+      renderDay();
+      window.scrollTo(0, 0);
+      return;
     }
     if (b.id === "ticker") {
       var g = document.getElementById("guide-card");
@@ -532,6 +638,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
 
   app.addEventListener("change", function (e) {
     if (e.target.id === "pal") { setPal(e.target.value); return; }
+    if (e.target.id === "month") {
+      mi = parseInt(e.target.value, 10);
+      try { localStorage.setItem("recep-mi", String(mi)); } catch (err) {}
+      current = getAnchor() || 1;
+      buildDaySelect(); renderDay(); window.scrollTo(0, 0);
+      return;
+    }
     if (e.target.id === "lang") {
       lang = e.target.value;
       setLang(lang);
@@ -562,6 +675,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   setPal(getPal());
   document.getElementById("pal").value = getPal();
   lang = getLang();
+  try { mi = parseInt(localStorage.getItem("recep-mi"), 10) || 0; } catch (e) {}
   current = getAnchor() || 4;
   applyStatic();
   renderDay();

@@ -28,8 +28,8 @@ body {
   padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
   padding-block: 20px 40px;
 }
-.wrap { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
-.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.wrap { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .top h1 { font-family: Georgia, "Times New Roman", serif; font-size: 28px; font-weight: 600; letter-spacing: .01em; margin: 0 0 6px; text-wrap: balance; color: var(--accent); }
 .top select, .daybar select { min-height: 42px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; }
 .note { color: var(--muted); font-size: 13px; margin: 0; }
@@ -86,6 +86,7 @@ details p { font-size: 14px; }
 :root[data-palette="red"] #zik-tap { background: #f4b6c8 !important; color: #2a0c08 !important; }
 :root[data-palette="red"] .tap { background: #f4b6c8; color: #2a0c08; font-weight: 700; border: 0; }
 footer { color: var(--muted); font-size: 12px; text-align: center; }
+.gear { justify-self: end; width: 52px; height: 52px; min-width: 52px; padding: 0; border-radius: 50%; border: 0; font-size: 22px; background: var(--accent); color: var(--accent-fg); box-shadow: 0 2px 8px rgba(0,0,0,.25); z-index: 15; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -111,7 +112,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   </header>
 
   <div class="daybar">
-    <select id="month" aria-label="Ay"></select>
     <button id="prev"></button>
     <select id="day"></select>
     <button id="next"></button>
@@ -146,6 +146,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     <button id="zik-close"></button>
   </div>
 
+  <button class="gear" id="gear" type="button" aria-label="Réglages">⚙</button>
   <footer id="t-foot"></footer>
 </div>
 
@@ -283,6 +284,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   var lang = "tr";
   var current = 1;
   var zikId = null;
+  var settOpen = false;
 
   function t(k) { return TX[lang][k] !== undefined ? TX[lang][k] : TX.tr[k]; }
   function cfgGet() { try { return JSON.parse(localStorage.getItem("recep-cfg")) || {}; } catch (e) { return {}; } }
@@ -415,9 +417,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     document.getElementById("cal-btn").textContent = t("cal");
     document.getElementById("zik-close").textContent = t("close");
     document.getElementById("lang").value = lang;
-    var ms = document.getElementById("month");
-    ms.innerHTML = MN[lang].map(function (n, i) { return '<option value="' + i + '">' + n + '</option>'; }).join("");
-    ms.value = String(mi);
     document.getElementById("t-others").parentNode.hidden = true;
     buildDaySelect();
   }
@@ -455,13 +454,14 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       html += '</section>';
     }
 
-    var sett = '<section class="card"><h2>' + t("settings") + '</h2>';
+    var monthHTML = '<div class="check"><label>' + (lang === "fr" ? "Mois" : lang === "en" ? "Month" : lang === "de" ? "Monat" : "Ay") + ' <select id="month">' + MN[lang].map(function (n, i) { return '<option value="' + i + '"' + (i === mi ? ' selected' : '') + '>' + n + '</option>'; }).join("") + '</select></label></div>';
+    var sett = '<section class="card" id="sett-card"' + (settOpen ? '' : ' hidden') + '><h2>' + t("settings") + '</h2>';
     list().slice(2).forEach(function (x) {
       var isExtra = (cfg.extra || []).some(function (e) { return e.id === x.id; });
       sett += '<div class="check"><label><input type="checkbox" data-show="' + x.id + '"' + (isVis(x.id) ? " checked" : "") + '> <span>' + x.label + ' (' + x.n + ')</span></label>' + (isExtra ? ' <button data-remove="' + x.id + '">' + t("remove") + '</button>' : '') + '</div>';
     });
     sett += '<div class="addrow"><input id="new-name" type="text" placeholder="' + t("name") + '"><input id="new-n" type="number" min="1" placeholder="' + t("count") + '"><button id="add-btn" class="primary">' + t("add") + '</button></div></section>';
-    document.getElementById("cards").innerHTML = html + juzCard() + sett;
+    document.getElementById("cards").innerHTML = html + juzCard() + sett.replace(/<\/section>$/, alertHTML() + monthHTML + '</section>');
     (function () { var cc = document.getElementById("cards"); ["sec-fatiha", "sec-tevhid", "sec-namaz", "sec-sureler"].forEach(function (id) { var el = document.getElementById(id); if (el) cc.insertBefore(el, cc.firstChild); }); })();
 
     var done = 0, all = L.length + (mi === 0 ? 1 : 0);
@@ -553,12 +553,38 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     document.getElementById("zik-lock").textContent = locked ? t("unlock") : t("lock");
   }
 
+  function beep() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!window._bctx) window._bctx = new AC();
+      var c = window._bctx;
+      if (c.state === "suspended") c.resume();
+      var o = c.createOscillator(), g = c.createGain();
+      o.frequency.value = 880; g.gain.value = 0.25;
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + 0.15);
+    } catch (e) {}
+  }
+  function alertHTML() {
+    var v = cfgGet().alert || "both";
+    var L = { tr: ["Uyarı", "Ses + titreşim", "Sadece titreşim", "Sadece ses"], fr: ["Alerte", "Son + vibration", "Vibration seule", "Son seul"], en: ["Alert", "Sound + vibration", "Vibration only", "Sound only"], de: ["Hinweis", "Ton + Vibration", "Nur Vibration", "Nur Ton"] }[lang];
+    return '<div class="check"><label>' + L[0] + ' <select id="alert">' + [["both", L[1]], ["vib", L[2]], ["snd", L[3]]].map(function (o) { return '<option value="' + o[0] + '"' + (v === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join("") + '</select></label></div>';
+  }
+  function buzzHundred(id, a, b) {
+    if (id !== "tevhid" || Math.floor(b / 100) <= Math.floor(a / 100)) return;
+    var mode = cfgGet().alert || "both";
+    if (mode !== "snd") { try { if (navigator.vibrate) navigator.vibrate([250]); } catch (e) {} }
+    if (mode !== "vib") beep();
+  }
   function openZik(id) { zikId = id; drawZik(); document.getElementById("zik").hidden = false; }
   function closeZik() { document.getElementById("zik").hidden = true; zikId = null; renderDay(); }
 
   document.getElementById("zik-tap").addEventListener("click", function () {
     var s = load(current), it = find(zikId);
-    s[zikId] = Math.min(it.n, getVal(s, zikId) + 1);
+    var oldV = getVal(s, zikId);
+    s[zikId] = Math.min(it.n, oldV + 1);
+    buzzHundred(zikId, oldV, s[zikId]);
     save(current, s);
     drawZik();
   });
@@ -596,6 +622,12 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       ca.extra.push({ id: "x" + Date.now(), label: nm, n: nn });
       cfgSave(ca); renderDay(); return;
     }
+    if (b.id === "gear") {
+      settOpen = !settOpen;
+      renderDay();
+      if (settOpen) document.getElementById("sett-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     if (b.id === "cal-btn") {
       var cl = document.getElementById("cal");
       cl.hidden = !cl.hidden;
@@ -626,7 +658,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     var s = load(current);
     if (b.dataset.inc) {
       var it = find(b.dataset.inc);
-      s[it.id] = Math.max(0, Math.min(it.n, getVal(s, it.id) + parseInt(b.dataset.step, 10)));
+      var oldI = getVal(s, it.id);
+      s[it.id] = Math.max(0, Math.min(it.n, oldI + parseInt(b.dataset.step, 10)));
+      buzzHundred(it.id, oldI, s[it.id]);
       save(current, s);
       renderDay();
     } else if (b.dataset.reset) {
@@ -638,6 +672,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
 
   app.addEventListener("change", function (e) {
     if (e.target.id === "pal") { setPal(e.target.value); return; }
+    if (e.target.id === "alert") { var ca3 = cfgGet(); ca3.alert = e.target.value; cfgSave(ca3); return; }
     if (e.target.id === "month") {
       mi = parseInt(e.target.value, 10);
       try { localStorage.setItem("recep-mi", String(mi)); } catch (err) {}

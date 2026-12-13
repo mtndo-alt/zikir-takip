@@ -56,6 +56,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .bar > i { display: block; height: 100%; width: 0; background: var(--accent); }
 .counter.is-done { padding: 8px; border-radius: 12px; background: rgba(46,158,91,.14); }
+.tap-row { display: flex; gap: 8px; align-items: center; }
+.tap-row .tap { flex: 1 1 auto; }
+.pop-bg { position: fixed; inset: 0; z-index: 25; background: rgba(0,0,0,.35); }
+.pop { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(88vw, 340px); max-height: 80vh; overflow: auto; z-index: 26; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.pop h2 { margin: 0 0 8px; font-size: 18px; }
+.pop ul { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; font-size: 14px; }
+.confirm-row { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .done-badge { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; background: #2e9e5b; color: #fff; font-weight: 700; font-size: 13px; }
 .confetti { position: fixed; top: -12px; width: 8px; height: 12px; z-index: 30; pointer-events: none; animation: confetti-fall 2.6s linear forwards; }
 @keyframes confetti-fall { to { transform: translateY(105vh) rotate(720deg); opacity: .8; } }
@@ -180,7 +187,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       ikhlasNote: "İhlâs 100 defa okunur.",
       tevhidNote: "Recep’in 1’inden Kadir Gecesi’ne (Ramazan 27) kadar her gün. Her 100’ün 99’u: Lâ ilâhe illallâh. 100’üncüsü: Lâ ilâhe illallâh Muhammedün Resûlullâh.",
       total: "Toplam (1–30):",
-      tap: "Tık", minus: "−", reset: "Sıfırla", confirm: "Emin misin?", target: "hedef", remain: "kalan:", hatim: "Hatim:", completed: "tamamlanan:", juzTitle: "Kur'an cüzleri", juzPage: "sayfa", juzLast: "Son kalınan:",
+      tap: "Tık", minus: "−", reset: "Sıfırla", confirm: "Emin misin?", yes: "Evet", no: "Hayır", target: "hedef", remain: "kalan:", hatim: "Hatim:", completed: "tamamlanan:", juzTitle: "Kur'an cüzleri", juzPage: "sayfa", juzLast: "Son kalınan:",
       lock: "Kilitle", unlock: "Kilidi aç", locked: "Kilitli", close: "Kapat",
       cal: "Takvim", calTitle: "Recep takvimi", others: "Şaban ve Ramazan", othersNote: "Bu aylara ait namazlar ve dualar henüz eklenmedi.",
       foot: "Kaynak: Duâ ve İbâdetler, Fazilet Neşriyat.",
@@ -205,7 +212,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       ikhlasNote: "100 İhlâs par jour.",
       tevhidNote: "Du 1er de Recep jusqu'à la nuit du Destin (27 de Ramadan), chaque jour. Sur chaque 100 : 99 fois Lâ ilâhe illallâh, et la 100e : Lâ ilâhe illallâh Muhammedün Resûlullâh.",
       total: "Total (1–30) :",
-      tap: "Tık", minus: "−", reset: "Remettre à 0", confirm: "Confirmer ?", target: "objectif", remain: "reste :", hatim: "Khatm :", completed: "accomplis :", juzTitle: "Cuz du Coran", juzPage: "page", juzLast: "Dernier arrêt :",
+      tap: "Tık", minus: "−", reset: "Remettre à 0", confirm: "Confirmer ?", yes: "Oui", no: "Non", target: "objectif", remain: "reste :", hatim: "Khatm :", completed: "accomplis :", juzTitle: "Cuz du Coran", juzPage: "page", juzLast: "Dernier arrêt :",
       lock: "Verrouiller", unlock: "Déverrouiller", locked: "Verrouillé", close: "Fermer",
       cal: "Calendrier", calTitle: "Calendrier de Recep", others: "Chaabane et Ramazan", othersNote: "Les prières et duâs de ces mois ne sont pas encore ajoutés.",
       foot: "Source : Duâ ve İbâdetler, Fazilet Neşriyat.",
@@ -229,7 +236,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       ikhlasNote: "Ichlas 100 mal lesen.",
       tevhidNote: "Vom 1. Recep bis zur Nacht der Bestimmung (27. Ramadan), jeden Tag. Bei jeweils 100: 99 mal La ilaha illallah, und das 100. Mal: La ilaha illallah Muhammadun Rasulullah.",
       total: "Gesamt (1–30):",
-      tap: "Tippen", minus: "−", reset: "Zurücksetzen", confirm: "Sicher?", target: "Ziel", remain: "übrig:", hatim: "Hatim:", completed: "abgeschlossen:", juzTitle: "Koran-Abschnitte (Dschuz)", juzPage: "Seite", juzLast: "Letzte Stelle:",
+      tap: "Tippen", minus: "−", reset: "Zurücksetzen", confirm: "Sicher?", yes: "Ja", no: "Nein", target: "Ziel", remain: "übrig:", hatim: "Hatim:", completed: "abgeschlossen:", juzTitle: "Koran-Abschnitte (Dschuz)", juzPage: "Seite", juzLast: "Letzte Stelle:",
       lock: "Sperren", unlock: "Entsperren", locked: "Gesperrt", close: "Schließen",
       cal: "Kalender", calTitle: "Recep-Kalender", others: "Schaban und Ramadan", othersNote: "Gebete und Bittgebete für diese Monate sind noch nicht hinzugefügt.",
       foot: "Quelle: Duâ ve İbâdetler, Fazilet Neşriyat.",
@@ -253,7 +260,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       ikhlasNote: "Read Ikhlas 100 times.",
       tevhidNote: "From the 1st of Rajab until the Night of Power (27 Ramadan), every day. For every 100: 99 times La ilaha illallah, and the 100th: La ilaha illallah Muhammadur Rasulullah.",
       total: "Total (1–30):",
-      tap: "Tap", minus: "−", reset: "Reset", confirm: "Confirm?", target: "goal", remain: "left:", hatim: "Khatm:", completed: "completed:", juzTitle: "Quran juz", juzPage: "page", juzLast: "Last stop:",
+      tap: "Tap", minus: "−", reset: "Reset", confirm: "Confirm?", yes: "Yes", no: "No", target: "goal", remain: "left:", hatim: "Khatm:", completed: "completed:", juzTitle: "Quran juz", juzPage: "page", juzLast: "Last stop:",
       lock: "Lock", unlock: "Unlock", locked: "Locked", close: "Close",
       cal: "Calendar", calTitle: "Rajab calendar", others: "Sha'ban and Ramadan", othersNote: "Prayers and supplications for these months are not added yet.",
       foot: "Source: Duâ ve İbâdetler, Fazilet Neşriyat.",
@@ -291,7 +298,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   var daySel = document.getElementById("day");
   var lang = "tr";
   var current = 1;
-  var zikId = null;
+  var zikId = null, zikPending = null;
   var settOpen = false;
 
   function t(k) { return TX[lang][k] !== undefined ? TX[lang][k] : TX.tr[k]; }
@@ -389,12 +396,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   }
 
   function counterHTML(it, s) {
+    var sour = it.id === "fatiha" || it.id === "ikhlas";
     var v = shownVal(current, s, it.id), pct = Math.min(100, Math.round(v / it.n * 100)), hue = 270 - 130 * pct / 100;
-    return '<div class="counter' + (v >= it.n ? ' is-done' : '') + '">' +
-      '<div class="counter-top"><span>' + v + '</span><em>/ ' + it.n + '</em>' + (v >= it.n ? ' <span class="done-badge">V ' + t("recited") + '</span>' : '') + '</div>' +
+    var fin = sour ? (it.id === "ikhlas" && !!s.flag_ikhlas) : (v >= it.n || !!s["flag_" + it.id]);
+    if (!sour && s["flag_" + it.id]) { pct = 100; hue = 270 - 130 * pct / 100; }
+    if (sour) { pct = it.id === "ikhlas" ? (fin ? 100 : (s.flag_fatiha ? 50 : 0)) : 0; hue = 270 - 130 * pct / 100; }
+    var greenCard = sour ? !!(s.flag_fatiha || s.flag_ikhlas) : fin;
+    return '<div class="counter' + (greenCard ? ' is-done' : '') + '">' +
+      '<div class="counter-top"><span>' + v + '</span><em>/ ' + it.n + '</em>' + (fin ? ' <span class="done-badge">V ' + t("recited") + '</span>' : '') + '</div>' +
       '<p class="note">' + t("remain") + ' ' + Math.max(0, it.n - v) + ' · ' + t("completed") + ' ' + cyc(it.id) + '</p>' +
-      '<div class="bar"><i style="width:' + pct + '%;background:hsl(' + hue + ' 60% 50%)"></i></div>' +
-      '<button class="tap" data-zik="' + it.id + '">' + t("tap") + '</button>' +
+      (it.id === "fatiha" ? '' : '<div class="bar"><i style="width:' + pct + '%;background:' + ((sour || s["flag_" + it.id]) ? '#2e9e5b' : 'hsl(' + hue + ' 60% 50%)') + '"></i></div>') +
+      '<div class="tap-row"><button class="tap" data-zik="' + it.id + '">' + t("tap") + '</button>' +
+      '<label class="check"><input type="checkbox" data-doneflag="' + it.id + '"' + (s["flag_" + it.id] ? ' checked' : '') + '> ' + t("recited") + '</label></div>' +
       '<div class="counter-btns">' +
         '<input type="number" min="0" class="cnt" id="set-' + it.id + '" placeholder="' + t("count") + '">' +
         '<button data-setbtn="' + it.id + '" aria-label="+">+</button>' +
@@ -490,7 +503,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     (function () { var cc = document.getElementById("cards"); ["sec-fatiha", "sec-tevhid", "sec-namaz", "sec-sureler"].forEach(function (id) { var el = document.getElementById(id); if (el) cc.insertBefore(el, cc.firstChild); }); })();
 
     var done = 0, all = L.length + (mi === 0 ? 1 : 0);
-    L.forEach(function (it) { if (shownVal(current, s, it.id) >= it.n) done++; });
+    L.forEach(function (it) { if (itemDone(current, s, it)) done++; });
     if (s.namaz) done++;
     document.getElementById("progress").textContent = done + " / " + all + " " + t("done");
     if (done === all) fireConfetti("day" + current);
@@ -522,8 +535,33 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     var s = load(d), cf = cfgGet();
     var L = list().filter(function (x, idx) { return idx < 2 || isVis(x.id); });
     var done = 0;
-    L.forEach(function (it) { if (shownVal(d, s, it.id) >= it.n) done++; });
+    L.forEach(function (it) { if (itemDone(d, s, it)) done++; });
     return { done: done, all: L.length };
+  }
+  function openDayPop(d) {
+    var old = document.getElementById("day-pop"); if (old) old.remove();
+    var oldbg = document.getElementById("day-pop-bg"); if (oldbg) oldbg.remove();
+    var s = load(d);
+    var rows = list().filter(function (x, idx) { return idx < 2 || isVis(x.id); }).filter(function (it) { return itemDone(d, s, it); }).map(function (it) {
+      return '<li>' + it.label + ' · ' + shownVal(d, s, it.id) + '/' + it.n + ' ✓</li>';
+    }).join('');
+    var sur = [["yasin", "Yâsîn"], ["mulk", "Mülk"], ["vakia", "Vâkıa"]].filter(function (p) { return s[p[0]]; }).map(function (p) { return '<li>' + p[1] + ' · ✓</li>'; }).join('');
+    var box = document.createElement("div");
+    box.id = "day-pop"; box.className = "pop";
+    box.innerHTML = '<h2>' + dayLabel(d) + '</h2><ul>' + ((rows + sur) || '<li>—</li>') + '</ul><button type="button">' + t("close") + '</button>';
+    var bg = document.createElement("div");
+    bg.id = "day-pop-bg"; bg.className = "pop-bg";
+    function closeAll() { box.remove(); bg.remove(); }
+    bg.addEventListener("click", closeAll);
+    box.addEventListener("click", function (e) { if (e.target.closest("button")) closeAll(); });
+    document.body.appendChild(bg);
+    document.body.appendChild(box);
+  }
+  function dayDetail(d) {
+    var s = load(d);
+    return list().filter(function (x, idx) { return idx < 2 || isVis(x.id); }).map(function (it) {
+      return it.label + ' ' + shownVal(d, s, it.id) + '/' + it.n + (itemDone(d, s, it) ? ' ✓' : '');
+    }).join(' · ');
   }
   function renderCal() {
     var html = '<h2>' + t("calTitle") + '</h2><div class="cal">';
@@ -622,6 +660,10 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   });
   document.getElementById("zik-close").addEventListener("click", closeZik);
 
+  function itemDone(d, s, it) { if (it.id === "fatiha" || it.id === "ikhlas") return !!s["flag_" + it.id]; return shownVal(d, s, it.id) >= it.n || !!s["flag_" + it.id]; }
+  function quickInc(id, step) { var qs = load(current), it = find(id), old = getVal(qs, id); qs[id] = id === "tevhid" ? Math.max(0, old + step) : Math.max(0, Math.min(it.n, old + step)); buzzHundred(id, old, qs[id]); save(current, qs); renderDay(); }
+  app.addEventListener("change", function (e) { var c = e.target; if (c.dataset && c.dataset.doneflag) { var fs = load(current); fs["flag_" + c.dataset.doneflag] = c.checked; save(current, fs); renderDay(); } });
+
   app.addEventListener("click", function (e) {
     var b = e.target.closest("button");
     if (!b || b.disabled) return;
@@ -661,10 +703,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       return;
     }
     if (b.dataset.day) {
-      current = parseInt(b.dataset.day, 10);
-      document.getElementById("cal").hidden = true;
-      renderDay();
-      window.scrollTo(0, 0);
+      openDayPop(parseInt(b.dataset.day, 10));
+      return;
       return;
     }
     if (b.id === "ticker") {
@@ -675,20 +715,26 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     }
     if (b.dataset.sub) {
       var subId = b.dataset.sub, subIn = parseInt(document.getElementById("set-" + subId).value, 10);
-      if (isNaN(subIn)) return;
+      if (isNaN(subIn)) subIn = 1;
       var subS = load(current);
       subS[subId] = Math.max(0, getVal(subS, subId) - subIn);
       save(current, subS); renderDay(); return;
     }
     if (b.dataset.setbtn) {
       var sid = b.dataset.setbtn, sv = parseInt(document.getElementById("set-" + sid).value, 10);
-      if (isNaN(sv)) return;
+      if (isNaN(sv)) sv = 1;
       var ss = load(current), si = find(sid);
       var nv = getVal(ss, sid) + sv;
       ss[sid] = Math.max(0, nv);
       save(current, ss); renderDay(); return;
     }
-    if (b.dataset.zik) { openZik(b.dataset.zik); return; }
+    if (b.dataset.zik) {
+      var zid = b.dataset.zik;
+      if (zikPending && zikPending.id === zid) { clearTimeout(zikPending.t); zikPending = null; openZik(zid); return; }
+      if (zikPending) clearTimeout(zikPending.t);
+      zikPending = { id: zid, t: setTimeout(function () { zikPending = null; quickInc(zid, 1); }, 280) };
+      return;
+    }
     var s = load(current);
     if (b.dataset.inc) {
       var it = find(b.dataset.inc);
@@ -698,12 +744,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       save(current, s);
       renderDay();
     } else if (b.dataset.reset) {
-      if (b.dataset.armed !== "1") {
-        b.dataset.armed = "1"; b.textContent = t("confirm");
-        setTimeout(function () { b.dataset.armed = ""; b.textContent = t("reset"); }, 3000);
-        return;
-      }
-      s[b.dataset.reset] = 0;
+      var rrow = document.createElement("span"); rrow.className = "confirm-row";
+      rrow.innerHTML = '<span class="note">' + t("confirm") + '</span> <button data-resetyes="' + b.dataset.reset + '">' + t("yes") + '</button> <button data-resetno="1">' + t("no") + '</button>';
+      b.hidden = true; b.parentNode.insertBefore(rrow, b.nextSibling);
+    } else if (b.dataset.resetno) {
+      var rr = b.closest(".confirm-row"); rr.previousElementSibling.hidden = false; rr.remove();
+    } else if (b.dataset.resetyes) {
+      s[b.dataset.resetyes] = 0;
       save(current, s);
       renderDay();
     }

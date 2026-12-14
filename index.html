@@ -533,7 +533,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     var s = load(current), dec = decade(current), html = "";
 
     html += '<section class="card fold-card" id="sec-sureler"><details class="fold" data-fold="sureler"' + foldAttr("sureler") + '><summary><h2 class="fold-h' + '' + '">' + t("sureler") + ' <small' + (s.yasin && s.mulk && s.vakia ? ' style="color:#2e9e5b;font-weight:700"' : '') + '>' + t("yapildi") + '</small></h2>' + (s.yasin && s.mulk && s.vakia ? '<span class="fold-check">✓</span>' : '') + '</summary>' +
-      chk("yasin", t("yasin"), s) + chk("mulk", t("mulk"), s) + chk("vakia", t("vakia"), s) + '</details></section>';
+      chk("yasin", t("yasin"), s) + chk("mulk", t("mulk"), s) + chk("vakia", t("vakia"), s) + surRows(s) + '</details></section>';
 
     if (mi === 0) html += '<section class="card" id="sec-namaz"' + (decDone(dec) ? ' style="background:rgba(46,158,91,.14)"' : '') + '><details class="fold" data-fold="namaz"' + (decDone(dec) ? '' : ' open') + '><summary><h2 class="fold-h">' + t("namaz") + ' <small>' + dayLabel(current) + '</small></h2></summary>' +
       '<details><summary>' + t("namazDetay") + '</summary><p class="note">' + t("namazDesc") + '</p></details>' +
@@ -544,7 +544,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       '<label class="check"><input type="checkbox" data-check="namazdec"' + (decDone(dec) ? " checked" : "") + '> <span>' + t("namazDone") + '</span></label>' +
       '</details></section>';
 
-    if (isVis("fatiha")) html += '<section class="card fold-card" id="sec-fatiha"><details class="fold" data-fold="fatiha"' + foldAttr('fatiha') + '><summary><h2 class="fold-h">' + t("fatihaTitle") + '</h2></summary>' +
+    if (isVis("fatiha")) html += '<section class="card fold-card" id="sec-fatiha"><details class="fold" data-fold="fatiha"' + foldAttr('fatiha') + '><summary><h2 class="fold-h">' + t("fatihaTitle") + '</h2>' + (s.flag_ikhlas ? '<span class="fold-prog" style="color:#2e9e5b;font-weight:700">100 / 100</span><span class="fold-check">✓</span>' : '<span class="fold-prog">' + shownVal(current, s, "ikhlas") + ' / 100</span>') + '</summary>' +
       '<p class="note">7 Fâtiha, ardından 100 İhlâs</p>' + counterHTML(ALL[1], s) + '</details></section>';
 
     var sum = 0;
@@ -576,6 +576,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     });
     sett += '<div class="check"><label><input type="checkbox" id="sortshow"' + (cfgGet().sortshow ? ' checked' : '') + '> <span>Sırala</span></label></div>';
     sett += '<div class="addrow"><input id="new-name" type="text" placeholder="' + t("name") + '"><input id="new-n" type="number" min="1" placeholder="' + t("count") + '"><button id="add-btn" class="primary">' + t("add") + '</button></div>';
+    sett += surForm();
     sett += hatimForm();
     sett += '</section>';
     var fastHTML = '<section class="card" id="day-extra"><label class="check"><input type="checkbox" data-doneflag="fast"' + (s.flag_fast ? ' checked' : '') + '> Bugün oruç tuttum</label>' +
@@ -585,7 +586,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     var carryHTML = carryShown(current).map(function (x) {
       return '<label class="check"><input type="checkbox" data-carrydone="' + x.id + '"> ' + escN(x.text) + ' <small>(' + x.d + '. gün)</small></label>';
     }).join('');
-    var notesHTML = '<section class="card fold-card" id="day-notes"><details class="fold" data-fold="notes"' + foldAttr("notes") + '><summary><h2 class="fold-h">Notlarım</h2>' + ((s.note && String(s.note).trim()) || carryHTML ? '<span class="note-dot">!</span>' : '') + '</summary>' +
+    var notesHTML = '<section class="card fold-card" id="day-notes"><details class="fold" data-fold="notes"' + foldAttr("notes") + '><summary><h2 class="fold-h">Notlarım</h2>' + (carryHTML ? '<span class="note-dot">!</span>' : '') + '</summary>' +
       '<textarea data-daynote rows="3" style="width:100%;box-sizing:border-box">' + escN(s.note || '') + '</textarea>' +
       '<label class="check" id="carry-row"' + ((s.note || s.carryId) ? '' : ' hidden') + '><input type="checkbox" data-carrynote' + (s.carryId ? ' checked' : '') + '> Tamamlanana kadar ertele</label>' +
       (carryHTML ? '<p class="note">Ertelenenler</p>' + carryHTML : '') +
@@ -672,6 +673,11 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     return { read: {}, cur: 0, page: 0 };
   }
   function setJuz(o) { try { localStorage.setItem("recep-juz", JSON.stringify(o)); } catch (e) {} }
+  function surRows(s) { return ((cfgGet().surs) || []).map(function (n, i) { return chk("sur" + i, n, s); }).join(""); }
+  function surForm() {
+    var rows = ((cfgGet().surs) || []).map(function (n, i) { return '<div class="check"><label>' + n + '</label> <button data-surdel="' + i + '">Sil</button></div>'; }).join("");
+    return '<div class="check"><label>Günlük sureler</label></div>' + rows + '<div class="addrow"><input id="sur-name" type="text" placeholder="Sure adı"><button id="sur-add" class="primary">Ekle</button></div>';
+  }
   function hatimList() { try { var v = JSON.parse(localStorage.getItem("recep-hatim") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   function hatimSave(v) { try { localStorage.setItem("recep-hatim", JSON.stringify(v)); } catch (e) {} }
   function hatimCard() {
@@ -869,6 +875,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     var b = e.target.closest("button");
     if (!b || b.disabled) return;
     if (b.id === "hatim-add") { var hn = document.getElementById("hatim-name").value.trim(), hc = parseInt(document.getElementById("hatim-n").value, 10), hd = parseInt(document.getElementById("hatim-d").value, 10); if (hn && hc > 0 && hd > 0) { var HL = hatimList(); HL.push({ name: hn, n: hc, d: hd }); hatimSave(HL); renderDay(); } return; }
+    if (b.id === "sur-add") { var sn = document.getElementById("sur-name").value.trim(); if (sn) { var cs = cfgGet(); cs.surs = (cs.surs || []).concat([sn]); cfgSave(cs); renderDay(); } return; }
+    if (b.dataset.surdel !== undefined) { var cs2 = cfgGet(); cs2.surs = (cs2.surs || []).filter(function (x, i) { return i !== parseInt(b.dataset.surdel, 10); }); cfgSave(cs2); renderDay(); return; }
     var hk = b.dataset.hatinc !== undefined ? "inc" : b.dataset.hatdec !== undefined ? "dec" : b.dataset.hatzero !== undefined ? "zero" : null;
     if (hk) { var HL3 = hatimList(), he = HL3[parseInt(b.dataset.hatinc !== undefined ? b.dataset.hatinc : b.dataset.hatdec !== undefined ? b.dataset.hatdec : b.dataset.hatzero, 10)]; if (he) { var prevD = he.done || 0, perD = Math.ceil(he.n / he.d); he.done = hk === "inc" ? Math.min(he.n, prevD + 1) : hk === "dec" ? Math.max(0, prevD - 1) : 0; if (hk === "inc" && he.done % perD === 0 && he.done > prevD) { try { if (navigator.vibrate) navigator.vibrate([250]); } catch (e) {} } hatimSave(HL3); renderDay(); } return; }
     if (b.dataset.hatimdel !== undefined) { var HL2 = hatimList(); HL2.splice(parseInt(b.dataset.hatimdel, 10), 1); hatimSave(HL2); renderDay(); return; }

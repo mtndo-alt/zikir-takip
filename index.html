@@ -8,6 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%231f3f8f%27%2F%3E%3Cpath%20d%3D%27M18%2038A14%2014%200%200%201%2046%2038Z%27%20fill%3D%27%23f5c542%27%2F%3E%3Crect%20x%3D%2730%27%20y%3D%2714%27%20width%3D%274%27%20height%3D%2710%27%20fill%3D%27%23f5c542%27%2F%3E%3Crect%20x%3D%2710%27%20y%3D%2738%27%20width%3D%2744%27%20height%3D%2714%27%20fill%3D%27%23f5c542%27%2F%3E%3Crect%20x%3D%277%27%20y%3D%2720%27%20width%3D%276%27%20height%3D%2732%27%20fill%3D%27%23f5c542%27%2F%3E%3Cpath%20d%3D%27M10%209L4%2020H16Z%27%20fill%3D%27%23f5c542%27%2F%3E%3Crect%20x%3D%2751%27%20y%3D%2720%27%20width%3D%276%27%20height%3D%2732%27%20fill%3D%27%23f5c542%27%2F%3E%3Cpath%20d%3D%27M54%209L48%2020H60Z%27%20fill%3D%27%23f5c542%27%2F%3E%3Crect%20x%3D%2728%27%20y%3D%2742%27%20width%3D%278%27%20height%3D%2710%27%20rx%3D%274%27%20fill%3D%27%231f3f8f%27%2F%3E%3C%2Fsvg%3E">
 <meta name="claude:search" content="Receb ayı için günlük ibadet programı: hâcet namazı, Fâtiha ve İhlâs, kelime-i tevhid, salavat, istiğfâr ve esma zikirleri için tık tık sayaçlar. Türkçe ve Fransızca arayüz, Fazilet Takvimi metinlerine dayanır.">
 <style>
+*, *::before, *::after { touch-action: manipulation; }
 :root {
   --bg: #f5f3ee; --card: #ffffff; --fg: #1c1f1d; --muted: #666b64;
   --line: #d9d5c9; --accent: #1d6a50; --accent-fg: #ffffff;
@@ -232,7 +233,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       anchorSaved: "Açılışta gösterilen gün:",
       day: "Receb {n}. gün",
       prev: "Önceki gün", next: "Sonraki gün", pick: "Receb gününü seç",
-      sureler: "Sureler", yapildi: "yapıldı mı",
+      sureler: "Sureler", yapildi: "okundu",
       yasin: "Yasin Şerif", mulk: "Mülk Suresi", vakia: "Vâkıa Suresi",
       namaz: "Hâcet namazı",
       namazDesc: "10 rekât, her 2 rekâtta bir selâm (5 selâm). Her rekâtta 1 Fâtiha, 3 Kul yâ eyyühe’l-kâfirûn, 3 İhlâs. Akşam veya yatsı namazından sonra kılınabilir; Cuma ve Pazartesi geceleri ile teheccüd vaktinde daha faziletlidir.",
@@ -475,7 +476,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       '<p class="note">' + t("remain") + ' ' + Math.max(0, it.n - v) + ' · ' + t("completed") + ' ' + cyc(it.id) + '</p>' +
       (it.id === "fatiha" ? '' : '<div class="bar"><i style="width:' + pct + '%;background:' + ((sour || s["flag_" + it.id]) ? '#2e9e5b' : 'hsl(' + hue + ' 60% 50%)') + '"></i></div>') +
       '<div class="tap-row"><button class="tap" data-zik="' + it.id + '">' + t("tap") + '</button>' +
-      '<label class="check"><input type="checkbox" data-doneflag="' + it.id + '"' + (s["flag_" + it.id] ? ' checked' : '') + '> ' + t("recited") + '</label></div>' +
+      (sour ? '' : '<label class="check"><input type="checkbox" data-doneflag="' + it.id + '"' + (s["flag_" + it.id] ? ' checked' : '') + '> ' + t("recited") + '</label>') + '</div>' +
       '<div class="counter-btns">' +
         '<input type="number" min="0" class="cnt" id="set-' + it.id + '" placeholder="' + t("count") + '">' +
         '<button data-setbtn="' + it.id + '" aria-label="+">+</button>' +
@@ -531,7 +532,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   function renderDay() {
     var s = load(current), dec = decade(current), html = "";
 
-    html += '<section class="card fold-card" id="sec-sureler"><details class="fold" data-fold="sureler"' + foldAttr("sureler") + '><summary><h2 class="fold-h' + (s.yasin && s.mulk && s.vakia && styleCfg().strike ? ' is-struck' : '') + '">' + t("sureler") + ' <small>' + t("yapildi") + '</small></h2>' + (s.yasin && s.mulk && s.vakia ? '<span class="fold-check">✓</span>' : '') + '</summary>' +
+    html += '<section class="card fold-card" id="sec-sureler"><details class="fold" data-fold="sureler"' + foldAttr("sureler") + '><summary><h2 class="fold-h' + '' + '">' + t("sureler") + ' <small' + (s.yasin && s.mulk && s.vakia ? ' style="color:#2e9e5b;font-weight:700"' : '') + '>' + t("yapildi") + '</small></h2>' + (s.yasin && s.mulk && s.vakia ? '<span class="fold-check">✓</span>' : '') + '</summary>' +
       chk("yasin", t("yasin"), s) + chk("mulk", t("mulk"), s) + chk("vakia", t("vakia"), s) + '</details></section>';
 
     if (mi === 0) html += '<section class="card" id="sec-namaz"><h2>' + t("namaz") + ' <small>' + dayLabel(current) + '</small></h2>' +
@@ -545,7 +546,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
 
     if (isVis("fatiha")) html += '<section class="card fold-card" id="sec-fatiha"><details class="fold" data-fold="fatiha"' + foldAttr('fatiha') + '><summary><h2 class="fold-h">' + t("fatihaTitle") + '</h2></summary>' +
       '<p class="note">' + t("fatihaNote") + '</p>' + counterHTML(ALL[0], s) +
-      '<p class="note">' + t("ikhlasNote") + '</p>' + counterHTML(ALL[1], s) + '</details></section>';
+      '<p class="note">' + t("ikhlasNote") + '</p>' + counterHTML(ALL[1], s) + '<label class="check"><input type="checkbox" data-doneflag="fatihaikhlas"' + (s.flag_fatiha && s.flag_ikhlas ? ' checked' : '') + '> Yedi Fâtiha ve Yüz İhlâs</label></details></section>';
 
     var sum = 0;
     for (var k = 1; k <= 30; k++) { sum += getVal(load(k), "tevhid"); }
@@ -727,7 +728,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     return '<div class="check"><label>' + L[0] + ' <select id="alert">' + [["both", L[1]], ["vib", L[2]], ["snd", L[3]]].map(function (o) { return '<option value="' + o[0] + '"' + (v === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join("") + '</select></label></div>';
   }
   function buzzHundred(id, a, b) {
-    if (id !== "tevhid" || Math.floor(b / 100) <= Math.floor(a / 100)) return;
+    if (Math.floor(b / 100) <= Math.floor(a / 100)) return;
     var mode = cfgGet().alert || "both";
     if (mode !== "snd") { try { if (navigator.vibrate) navigator.vibrate([250]); } catch (e) {} }
     if (mode !== "vib") beep();
@@ -765,6 +766,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       if (item) { var src = load(item.d); if (src.carryId === cid) { src.carryId = null; save(item.d, src); } }
       setCarry(cl.filter(function (x) { return x.id !== cid; })); renderDay(); return;
     }
+  if (c.dataset && c.dataset.doneflag === "fatihaikhlas") { var fk = load(current); fk.flag_fatiha = c.checked; fk.flag_ikhlas = c.checked; save(current, fk); renderDay(); return; }
   if (c.dataset && c.dataset.doneflag) { var fs = load(current); fs["flag_" + c.dataset.doneflag] = c.checked; if (c.checked && c.dataset.doneflag !== "fast" && c.dataset.doneflag !== "sadaka") fs[c.dataset.doneflag] = getVal(fs, c.dataset.doneflag) + 1; save(current, fs); renderDay(); } });
 
   app.addEventListener("toggle", function (e) { var d = e.target; if (d && d.dataset && d.dataset.fold) foldOpen[d.dataset.fold] = d.open; }, true);

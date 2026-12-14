@@ -494,7 +494,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       if (it.id === "tevhid") html += '<p class="note">' + t("tevhidNote") + '</p>';
       html += counterHTML(it, s);
       if (it.id === "ayetelkursi") { html += '<p class="note">' + t("hatim") + ' ' + cyc("ayetelkursi") + '</p>'; }
-      if (it.id === "tevhid") { html += '<p class="note">' + t("total") + ' ' + sum + ' / 90 000 · ' + t("remain") + ' ' + Math.max(0, 90000 - sum).toLocaleString("fr-FR") + (sum >= 90000 ? ' <span class="done-badge">V ' + t("done") + '</span>' : '') + '</p>'; if (sum >= 90000) fireConfetti("tev90000"); }
+      if (it.id === "tevhid") { html += '<p class="note">' + t("total") + ' ' + sum + ' / 99 000 · ' + t("remain") + ' ' + Math.max(0, 99000 - sum).toLocaleString("fr-FR") + (sum >= 99000 ? ' <span class="done-badge">V ' + t("done") + '</span>' : '') + '</p>'; if (sum >= 99000) fireConfetti("tev99000"); }
       html += '</section>';
     }
 
@@ -505,7 +505,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       sett += '<div class="check"><label><input type="checkbox" data-show="' + x.id + '"' + (isVis(x.id) ? " checked" : "") + '> <span>' + x.label + ' (' + x.n + ')</span></label>' + (isExtra ? ' <button data-remove="' + x.id + '">' + t("remove") + '</button>' : '') + '</div>';
     });
     sett += '<div class="addrow"><input id="new-name" type="text" placeholder="' + t("name") + '"><input id="new-n" type="number" min="1" placeholder="' + t("count") + '"><button id="add-btn" class="primary">' + t("add") + '</button></div></section>';
-    document.getElementById("cards").innerHTML = html + juzCard() + sett.replace(/<\/section>$/, alertHTML() + monthHTML + '</section>');
+    var fastHTML = '<section class="card"><label class="check"><input type="checkbox" data-doneflag="fast"' + (s.flag_fast ? ' checked' : '') + '> Bugün oruç tuttum</label></section>';
+    document.getElementById("cards").innerHTML = fastHTML + html + juzCard() + sett.replace(/<\/section>$/, alertHTML() + monthHTML + '</section>');
     (function () { var cc = document.getElementById("cards"); ["sec-fatiha", "sec-tevhid", "sec-namaz", "sec-sureler"].forEach(function (id) { var el = document.getElementById(id); if (el) cc.insertBefore(el, cc.firstChild); }); })();
 
     var done = 0, all = L.length + (mi === 0 ? 1 : 0);
@@ -551,7 +552,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     var rows = list().filter(function (x, idx) { return idx < 2 || isVis(x.id); }).filter(function (it) { return itemDone(d, s, it); }).map(function (it) {
       return '<li>' + it.label + ' · ' + shownVal(d, s, it.id) + '/' + it.n + ' ✓</li>';
     }).join('');
-    var sur = [["yasin", "Yâsîn"], ["mulk", "Mülk"], ["vakia", "Vâkıa"]].filter(function (p) { return s[p[0]]; }).map(function (p) { return '<li>' + p[1] + ' · ✓</li>'; }).join('');
+    var sur = [["yasin", "Yâsîn"], ["mulk", "Mülk"], ["vakia", "Vâkıa"], ["flag_fast", "Bugün oruç tuttum"]].filter(function (p) { return s[p[0]]; }).map(function (p) { return '<li>' + p[1] + ' · ✓</li>'; }).join('');
     var box = document.createElement("div");
     box.id = "day-pop"; box.className = "pop";
     box.innerHTML = '<h2>' + dayLabel(d) + '</h2><ul>' + ((rows + sur) || '<li>—</li>') + '</ul><button type="button">' + t("close") + '</button>';

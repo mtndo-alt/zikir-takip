@@ -368,7 +368,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   function cfgGet() { try { return JSON.parse(localStorage.getItem("recep-cfg")) || {}; } catch (e) { return {}; } }
   function cfgSave(c) { try { localStorage.setItem("recep-cfg", JSON.stringify(c)); } catch (e) {} }
   function list() { var c = cfgGet(); return ALL.concat(c.extra || []); }
-  var DEFAULT_ON = ["ayetelkursi", "tevhid", "salavat", "istigfar"];
+  var DEFAULT_ON = ["fatiha", "ayetelkursi", "tevhid", "salavat", "istigfar"];
   function getOrder() { var all = list().map(function (x) { return x.id; }), o; try { o = JSON.parse(localStorage.getItem("recep-order") || "[]"); } catch (e) { o = []; } if (!Array.isArray(o)) o = []; o = o.filter(function (id) { return all.indexOf(id) >= 0; }); all.forEach(function (id) { if (o.indexOf(id) < 0) o.push(id); }); return o; }
   function sortTail(arr) { var o = getOrder(); return arr.slice().sort(function (a, b) { return o.indexOf(a.id) - o.indexOf(b.id); }); }
   function moveItem(id, dir, all) { var L = all ? list() : list().filter(function (x, idx) { return idx < 2 || isVis(x.id); }); var tail = sortTail(L.slice(2)).map(function (x) { return x.id; }); var k = tail.indexOf(id), t = k + dir; if (k < 0 || t < 0 || t >= tail.length) return; var o = getOrder(); var a = o.indexOf(id), b = o.indexOf(tail[t]); o[a] = tail[t]; o[b] = id; try { localStorage.setItem("recep-order", JSON.stringify(o)); } catch (e) {} renderDay(); }
@@ -543,7 +543,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       '<label class="check' + (decDone(dec) && styleCfg().strike ? ' is-struck' : '') + '"><input type="checkbox" data-check="namazdec"' + (decDone(dec) ? " checked" : "") + '> <span>' + t("namazDone") + '</span></label>' +
       '</section>';
 
-    html += '<section class="card fold-card" id="sec-fatiha"><details class="fold" data-fold="fatiha"' + foldAttr('fatiha') + '><summary><h2 class="fold-h">' + t("fatihaTitle") + '</h2></summary>' +
+    if (isVis("fatiha")) html += '<section class="card fold-card" id="sec-fatiha"><details class="fold" data-fold="fatiha"' + foldAttr('fatiha') + '><summary><h2 class="fold-h">' + t("fatihaTitle") + '</h2></summary>' +
       '<p class="note">' + t("fatihaNote") + '</p>' + counterHTML(ALL[0], s) +
       '<p class="note">' + t("ikhlasNote") + '</p>' + counterHTML(ALL[1], s) + '</details></section>';
 
@@ -555,7 +555,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     L = L.slice(0, 2).concat(sortTail(L.slice(2)));
     for (var i = 2; i < L.length; i++) {
       var it = L[i];
-      html += '<section class="card fold-card" id="sec-' + it.id + '"><details class="fold" data-fold="' + it.id + '"' + foldAttr(it.id) + '><summary><h2 class="fold-h' + (itemDone(current, s, it) && styleCfg().strike ? ' is-struck' : '') + '">' + it.label + '</h2>' + (itemDone(current, s, it) ? '<span class="fold-check">✓</span><span class="fold-prog">' + it.n + ' / ' + it.n + '</span>' : '<span class="fold-prog">' + shownVal(current, s, it.id) + ' / ' + it.n + '</span>') + (cfgGet().sortshow && ['fatiha','ikhlas','ayetelkursi','tevhid'].indexOf(it.id) < 0 ? mvStack(it.id) : '') + '</summary>';
+      html += '<section class="card fold-card" id="sec-' + it.id + '"><details class="fold" data-fold="' + it.id + '"' + foldAttr(it.id) + '><summary><h2 class="fold-h' + (itemDone(current, s, it) && styleCfg().strike ? ' is-struck' : '') + '">' + it.label + '</h2>' + (itemDone(current, s, it) ? '<span class="fold-check">✓</span><span class="fold-prog">' + it.n + ' / ' + it.n + '</span>' : '<span class="fold-prog">' + shownVal(current, s, it.id) + ' / ' + it.n + '</span>') + '</summary>';
       if (it.id === "tevhid") html += '<p class="note">' + t("tevhidNote") + '</p>';
       html += counterHTML(it, s);
       if (it.id === "ayetelkursi") { html += '<p class="note">' + t("hatim") + ' ' + cyc("ayetelkursi") + '</p>'; }
@@ -569,12 +569,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       '<div class="check"><label>Bitince üstünü çiz <select id="strikemode"><option value="yes"' + (sc.strike ? ' selected' : '') + '>Evet</option><option value="no"' + (!sc.strike ? ' selected' : '') + '>Hayır</option></select></label></div>';
     var langHTML = '<div class="check"><label>Dil <select id="lang">' + [["tr", "Türkçe"], ["fr", "Français"], ["de", "Deutsch"], ["en", "English"]].map(function (o) { return '<option value="' + o[0] + '"' + (lang === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div>';
     var sett = '<section class="card" id="sett-card"' + (settOpen ? '' : ' hidden') + '><h2>' + t("settings") + '</h2>';
-    list().slice(2).forEach(function (x) {
+    sett += '<div class="check"><label><input type="checkbox" data-show="fatiha"' + (isVis("fatiha") ? ' checked' : '') + '> <span>Fâtiha ve İhlâs (7 / 100)</span></label>' + '</div>';
+    sortTail(list().slice(2)).forEach(function (x) {
       var isExtra = (cfg.extra || []).some(function (e) { return e.id === x.id; });
-      sett += '<div class="check mvrow"><label><input type="checkbox" data-show="' + x.id + '"' + (isVis(x.id) ? " checked" : "") + '> <span>' + x.label + ' (' + x.n + ')</span></label>' + (isExtra ? ' <button data-remove="' + x.id + '">' + t("remove") + '</button>' : '') + '</div>';
+      sett += '<div class="check mvrow"><label><input type="checkbox" data-show="' + x.id + '"' + (isVis(x.id) ? " checked" : "") + '> <span>' + x.label + ' (' + x.n + ')</span></label>' + (cfgGet().sortshow ? mvStack(x.id) : '') + (isExtra ? ' <button data-remove="' + x.id + '">' + t("remove") + '</button>' : '') + '</div>';
     });
-    sett += '<div class="addrow"><input id="new-name" type="text" placeholder="' + t("name") + '"><input id="new-n" type="number" min="1" placeholder="' + t("count") + '"><button id="add-btn" class="primary">' + t("add") + '</button></div>';
     sett += '<div class="check"><label><input type="checkbox" id="sortshow"' + (cfgGet().sortshow ? ' checked' : '') + '> <span>Sırala</span></label></div>';
+    sett += '<div class="addrow"><input id="new-name" type="text" placeholder="' + t("name") + '"><input id="new-n" type="number" min="1" placeholder="' + t("count") + '"><button id="add-btn" class="primary">' + t("add") + '</button></div>';
     sett += '</section>';
     var fastHTML = '<section class="card" id="day-extra"><label class="check"><input type="checkbox" data-doneflag="fast"' + (s.flag_fast ? ' checked' : '') + '> Bugün oruç tuttum</label>' +
       '<label class="check' + (s.flag_sadaka && styleCfg().strike ? ' is-struck' : '') + '"><input type="checkbox" data-doneflag="sadaka"' + (s.flag_sadaka ? ' checked' : '') + '> Günlük sadakamı verdim</label>' +
@@ -591,7 +592,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     document.getElementById("cards").dataset.fold = sc.fold ? "on" : "off";
     var keepY = window.scrollY;
     document.getElementById("cards").innerHTML = fastHTML + html + juzCard() + notesHTML + sett.replace(/<\/section>$/, alertHTML() + monthHTML + styleHTML + langHTML + '</section>');
-    (function () { var cc = document.getElementById("cards"); ["sec-fatiha", "sec-tevhid", "sec-namaz", "sec-sureler"].forEach(function (id) { var el = document.getElementById(id); if (el) cc.insertBefore(el, cc.firstChild); }); })();
+    (function () { var cc = document.getElementById("cards"); var fat = document.getElementById("sec-fatiha"); if (fat) { var fo = getOrder(), fi = fo.indexOf("fatiha"), ref = null, kids = [].slice.call(cc.children); for (var q = 0; q < kids.length; q++) { var m = /^sec-(.+)$/.exec(kids[q].id || ""); if (!m || ["fatiha", "tevhid", "namaz", "sureler"].indexOf(m[1]) >= 0) continue; if (fo.indexOf(m[1]) > fi) { ref = kids[q]; break; } } if (ref) cc.insertBefore(fat, ref); else { var dn = document.getElementById("day-notes"); cc.insertBefore(fat, dn || null); } } (function () { ["sec-fatiha", "sec-tevhid", "sec-namaz", "sec-sureler"].forEach(function (id) { var el = document.getElementById(id); if (el) cc.insertBefore(el, cc.firstChild); }); })(); })();
     window.scrollTo(0, keepY);
     (function () { var b = document.getElementById("day-extra"); if (b) b.parentNode.insertBefore(b, b.parentNode.firstChild); var n = document.getElementById("sec-namaz"); if (n) n.parentNode.insertBefore(n, n.parentNode.firstChild); })();
 

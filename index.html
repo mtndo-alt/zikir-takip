@@ -540,7 +540,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       '<p class="arabic-ish"><strong>' + t("niyetLbl") + '</strong> ' + NIYET + '</p>' +
       '<p class="arabic-ish"><strong>' + t("duaLbl") + '</strong> ' + DUA[dec].text + '</p>' +
       '</details>' +
-      '<label class="check' + (decDone(dec) && styleCfg().strike ? ' is-struck' : '') + '"><input type="checkbox" data-check="namazdec"' + (decDone(dec) ? " checked" : "") + '> <span>' + t("namazDone") + '</span></label>' +
+      '<label class="check"><input type="checkbox" data-check="namazdec"' + (decDone(dec) ? " checked" : "") + '> <span>' + t("namazDone") + '</span></label>' +
       '</section>';
 
     if (isVis("fatiha")) html += '<section class="card fold-card" id="sec-fatiha"><details class="fold" data-fold="fatiha"' + foldAttr('fatiha') + '><summary><h2 class="fold-h">' + t("fatihaTitle") + '</h2></summary>' +
@@ -555,7 +555,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     L = L.slice(0, 2).concat(sortTail(L.slice(2)));
     for (var i = 2; i < L.length; i++) {
       var it = L[i];
-      html += '<section class="card fold-card" id="sec-' + it.id + '"><details class="fold" data-fold="' + it.id + '"' + foldAttr(it.id) + '><summary><h2 class="fold-h' + (itemDone(current, s, it) && styleCfg().strike ? ' is-struck' : '') + '">' + it.label + '</h2>' + (itemDone(current, s, it) ? '<span class="fold-check">✓</span><span class="fold-prog">' + it.n + ' / ' + it.n + '</span>' : '<span class="fold-prog">' + shownVal(current, s, it.id) + ' / ' + it.n + '</span>') + '</summary>';
+      html += '<section class="card fold-card" id="sec-' + it.id + '"><details class="fold" data-fold="' + it.id + '"' + foldAttr(it.id) + '><summary><h2 class="fold-h' + (itemDone(current, s, it) && styleCfg().strike ? ' is-struck' : '') + '">' + it.label + '</h2>' + (itemDone(current, s, it) ? '<span class="fold-prog">' + it.n + ' / ' + it.n + '</span><span class="fold-check">✓</span>' : '<span class="fold-prog">' + shownVal(current, s, it.id) + ' / ' + it.n + '</span>') + '</summary>';
       if (it.id === "tevhid") html += '<p class="note">' + t("tevhidNote") + '</p>';
       html += counterHTML(it, s);
       if (it.id === "ayetelkursi") { html += '<p class="note">' + t("hatim") + ' ' + cyc("ayetelkursi") + '</p>'; }

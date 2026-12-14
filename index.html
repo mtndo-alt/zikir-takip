@@ -676,12 +676,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   function hatimSave(v) { try { localStorage.setItem("recep-hatim", JSON.stringify(v)); } catch (e) {} }
   function hatimCard() {
     var L = hatimList(); if (!L.length) return '';
-    var rows = L.map(function (h) { return '<div class="check"><label>' + h.name + ' · ' + h.n + ' / ' + h.d + ' gün → <strong>' + Math.ceil(h.n / h.d) + '</strong> / gün</label></div>'; }).join("");
-    return '<section class="card" id="sec-hatim"><h2>Hatim</h2>' + rows + '</section>';
+    var okN = L.filter(function (h) { return (h.done || 0) >= Math.ceil(h.n / h.d); }).length, all = okN === L.length;
+    var rows = L.map(function (h, i) { var done = h.done || 0, per = Math.ceil(h.n / h.d); return '<details class="fold" open><summary><strong>' + h.name + ' / gün</strong> · ' + done + ' / ' + per + '</summary><p class="note">Günlük: ' + per + ' · Okunacak: ' + Math.max(0, h.n - done) + '</p><div class="counter-btns"><button data-hatinc="' + i + '">+</button><button data-hatdec="' + i + '">−</button><button data-hatzero="' + i + '">Sıfırla</button></div></details>'; }).join("");
+    return '<section class="card" id="sec-hatim"' + (all ? ' style="background:rgba(46,158,91,.14)"' : '') + '><details class="fold" data-fold="hatim"' + foldAttr("hatim") + '><summary><h2 class="fold-h">Günlük Hatim <small>' + okN + ' / ' + L.length + '</small></h2></summary>' + rows + '</details></section>';
   }
   function hatimForm() {
     var rows = hatimList().map(function (h, i) { return '<div class="check"><label>' + h.name + ' · ' + h.n + ' / ' + h.d + ' gün</label> <button data-hatimdel="' + i + '">Sil</button></div>'; }).join("");
-    return '<div class="check"><label>Hatim</label></div>' + rows + '<div class="addrow"><input id="hatim-name" type="text" placeholder="İsim"><input id="hatim-n" type="number" min="1" placeholder="Adet"><input id="hatim-d" type="number" min="1" placeholder="Gün"><button id="hatim-add" class="primary">Ekle</button></div>';
+    return '<div class="check"><label>Günlük Hatim</label></div>' + rows + '<div class="addrow"><input id="hatim-name" type="text" placeholder="İsim"><input id="hatim-n" type="number" min="1" placeholder="Adet"><input id="hatim-d" type="number" min="1" placeholder="Gün"><button id="hatim-add" class="primary">Ekle</button></div>';
   }
   function juzCard() {
     var j = getJuz(), grid = '';
@@ -868,6 +869,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     var b = e.target.closest("button");
     if (!b || b.disabled) return;
     if (b.id === "hatim-add") { var hn = document.getElementById("hatim-name").value.trim(), hc = parseInt(document.getElementById("hatim-n").value, 10), hd = parseInt(document.getElementById("hatim-d").value, 10); if (hn && hc > 0 && hd > 0) { var HL = hatimList(); HL.push({ name: hn, n: hc, d: hd }); hatimSave(HL); renderDay(); } return; }
+    var hk = b.dataset.hatinc !== undefined ? "inc" : b.dataset.hatdec !== undefined ? "dec" : b.dataset.hatzero !== undefined ? "zero" : null;
+    if (hk) { var HL3 = hatimList(), he = HL3[parseInt(b.dataset.hatinc !== undefined ? b.dataset.hatinc : b.dataset.hatdec !== undefined ? b.dataset.hatdec : b.dataset.hatzero, 10)]; if (he) { var prevD = he.done || 0, perD = Math.ceil(he.n / he.d); he.done = hk === "inc" ? Math.min(he.n, prevD + 1) : hk === "dec" ? Math.max(0, prevD - 1) : 0; if (hk === "inc" && he.done % perD === 0 && he.done > prevD) { try { if (navigator.vibrate) navigator.vibrate([250]); } catch (e) {} } hatimSave(HL3); renderDay(); } return; }
     if (b.dataset.hatimdel !== undefined) { var HL2 = hatimList(); HL2.splice(parseInt(b.dataset.hatimdel, 10), 1); hatimSave(HL2); renderDay(); return; }
     if (b.dataset.juz) {
       var jz = getJuz(), jn = b.dataset.juz;

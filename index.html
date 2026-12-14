@@ -92,6 +92,10 @@ details p { font-size: 14px; }
 .fold-h { display: block; flex: 1 1 auto; margin: 0; font-size: 16px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .fold-h.is-struck { text-decoration: line-through; opacity: 0.6; }
+.check.is-struck span { text-decoration: line-through; opacity: 0.6; }
+.note-dot { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 18px; height: 18px; margin-left: 8px; border-radius: 50%; background: #e0712a; color: #1f1206; font-size: 12px; font-weight: 700; animation: notePulse 2s ease-in-out infinite; }
+@keyframes notePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .note-dot { animation: none; } }
 #cards[data-fold="off"] .fold > summary { pointer-events: none; }
 #cards[data-fold="off"] .fold > summary::before { display: none; }
 .fold-check { color: #2e9e5b; font-size: 14px; font-weight: 700; margin-left: 0; }
@@ -436,7 +440,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   }
 
   function chk(k, label, s) {
-    return '<label class="check"><input type="checkbox" data-check="' + k + '"' + (s[k] ? " checked" : "") + '> <span>' + label + '</span></label>';
+    return '<label class="check' + (s[k] && styleCfg().strike ? ' is-struck' : '') + '"><input type="checkbox" data-check="' + k + '"' + (s[k] ? " checked" : "") + '> <span>' + label + '</span></label>';
   }
 
   function counterHTML(it, s) {
@@ -516,7 +520,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       '<p class="arabic-ish"><strong>' + t("niyetLbl") + '</strong> ' + NIYET + '</p>' +
       '<p class="arabic-ish"><strong>' + t("duaLbl") + '</strong> ' + DUA[dec].text + '</p>' +
       '</details>' +
-      '<label class="check"><input type="checkbox" data-check="namazdec"' + (decDone(dec) ? " checked" : "") + '> <span>' + t("namazDone") + '</span></label>' +
+      '<label class="check' + (decDone(dec) && styleCfg().strike ? ' is-struck' : '') + '"><input type="checkbox" data-check="namazdec"' + (decDone(dec) ? " checked" : "") + '> <span>' + t("namazDone") + '</span></label>' +
       '</section>';
 
     html += '<section class="card fold-card" id="sec-fatiha"><details class="fold" data-fold="fatiha"' + foldAttr('fatiha') + '><summary><h2 class="fold-h">' + t("fatihaTitle") + '</h2></summary>' +
@@ -550,13 +554,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     });
     sett += '<div class="addrow"><input id="new-name" type="text" placeholder="' + t("name") + '"><input id="new-n" type="number" min="1" placeholder="' + t("count") + '"><button id="add-btn" class="primary">' + t("add") + '</button></div></section>';
     var fastHTML = '<section class="card" id="day-extra"><label class="check"><input type="checkbox" data-doneflag="fast"' + (s.flag_fast ? ' checked' : '') + '> Bugün oruç tuttum</label>' +
-      '<label class="check"><input type="checkbox" data-doneflag="sadaka"' + (s.flag_sadaka ? ' checked' : '') + '> Günlük sadakamı verdim</label>' +
+      '<label class="check' + (s.flag_sadaka && styleCfg().strike ? ' is-struck' : '') + '"><input type="checkbox" data-doneflag="sadaka"' + (s.flag_sadaka ? ' checked' : '') + '> Günlük sadakamı verdim</label>' +
       '</section>';
     var escN = function (x) { return String(x).replace(/</g, '&lt;'); };
     var carryHTML = carryShown(current).map(function (x) {
       return '<label class="check"><input type="checkbox" data-carrydone="' + x.id + '"> ' + escN(x.text) + ' <small>(' + x.d + '. gün)</small></label>';
     }).join('');
-    var notesHTML = '<section class="card fold-card" id="day-notes"><details class="fold" data-fold="notes"' + foldAttr("notes") + '><summary><h2 class="fold-h">Notlarım</h2></summary>' +
+    var notesHTML = '<section class="card fold-card" id="day-notes"><details class="fold" data-fold="notes"' + foldAttr("notes") + '><summary><h2 class="fold-h">Notlarım</h2>' + ((s.note && String(s.note).trim()) || carryHTML ? '<span class="note-dot">!</span>' : '') + '</summary>' +
       '<textarea data-daynote rows="3" style="width:100%;box-sizing:border-box">' + escN(s.note || '') + '</textarea>' +
       '<label class="check" id="carry-row"' + ((s.note || s.carryId) ? '' : ' hidden') + '><input type="checkbox" data-carrynote' + (s.carryId ? ' checked' : '') + '> Tamamlanana kadar ertele</label>' +
       (carryHTML ? '<p class="note">Ertelenenler</p>' + carryHTML : '') +

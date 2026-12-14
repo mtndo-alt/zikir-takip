@@ -476,7 +476,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       '<p class="note">' + t("remain") + ' ' + Math.max(0, it.n - v) + ' · ' + t("completed") + ' ' + cyc(it.id) + '</p>' +
       (it.id === "fatiha" ? '' : '<div class="bar"><i style="width:' + pct + '%;background:' + ((sour || s["flag_" + it.id]) ? '#2e9e5b' : 'hsl(' + hue + ' 60% 50%)') + '"></i></div>') +
       '<div class="tap-row"><button class="tap" data-zik="' + it.id + '">' + t("tap") + '</button>' +
-      (sour ? '' : '<label class="check"><input type="checkbox" data-doneflag="' + it.id + '"' + (s["flag_" + it.id] ? ' checked' : '') + '> ' + t("recited") + '</label>') + '</div>' +
+      (it.id === "fatiha" ? '' : '<label class="check"><input type="checkbox" data-doneflag="' + it.id + '"' + (s["flag_" + it.id] ? ' checked' : '') + '> ' + t("recited") + '</label>') + '</div>' +
       '<div class="counter-btns">' +
         '<input type="number" min="0" class="cnt" id="set-' + it.id + '" placeholder="' + t("count") + '">' +
         '<button data-setbtn="' + it.id + '" aria-label="+">+</button>' +
@@ -535,18 +535,17 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     html += '<section class="card fold-card" id="sec-sureler"><details class="fold" data-fold="sureler"' + foldAttr("sureler") + '><summary><h2 class="fold-h' + '' + '">' + t("sureler") + ' <small' + (s.yasin && s.mulk && s.vakia ? ' style="color:#2e9e5b;font-weight:700"' : '') + '>' + t("yapildi") + '</small></h2>' + (s.yasin && s.mulk && s.vakia ? '<span class="fold-check">✓</span>' : '') + '</summary>' +
       chk("yasin", t("yasin"), s) + chk("mulk", t("mulk"), s) + chk("vakia", t("vakia"), s) + '</details></section>';
 
-    if (mi === 0) html += '<section class="card" id="sec-namaz"><h2>' + t("namaz") + ' <small>' + dayLabel(current) + '</small></h2>' +
+    if (mi === 0) html += '<section class="card" id="sec-namaz"' + (decDone(dec) ? ' style="background:rgba(46,158,91,.14)"' : '') + '><details class="fold" data-fold="namaz"' + (decDone(dec) ? '' : ' open') + '><summary><h2 class="fold-h">' + t("namaz") + ' <small>' + dayLabel(current) + '</small></h2></summary>' +
       '<details><summary>' + t("namazDetay") + '</summary><p class="note">' + t("namazDesc") + '</p></details>' +
       '<details><summary>' + t("niyet") + ' (Receb ' + DUA[dec].days + ')</summary>' +
       '<p class="arabic-ish"><strong>' + t("niyetLbl") + '</strong> ' + NIYET + '</p>' +
       '<p class="arabic-ish"><strong>' + t("duaLbl") + '</strong> ' + DUA[dec].text + '</p>' +
       '</details>' +
       '<label class="check"><input type="checkbox" data-check="namazdec"' + (decDone(dec) ? " checked" : "") + '> <span>' + t("namazDone") + '</span></label>' +
-      '</section>';
+      '</details></section>';
 
     if (isVis("fatiha")) html += '<section class="card fold-card" id="sec-fatiha"><details class="fold" data-fold="fatiha"' + foldAttr('fatiha') + '><summary><h2 class="fold-h">' + t("fatihaTitle") + '</h2></summary>' +
-      '<p class="note">' + t("fatihaNote") + '</p>' + counterHTML(ALL[0], s) +
-      '<p class="note">' + t("ikhlasNote") + '</p>' + counterHTML(ALL[1], s) + '<label class="check"><input type="checkbox" data-doneflag="fatihaikhlas"' + (s.flag_fatiha && s.flag_ikhlas ? ' checked' : '') + '> Yedi Fâtiha ve Yüz İhlâs</label></details></section>';
+      '<p class="note">7 Fâtiha, ardından 100 İhlâs</p>' + counterHTML(ALL[1], s) + '</details></section>';
 
     var sum = 0;
     for (var k = 1; k <= 30; k++) { sum += getVal(load(k), "tevhid"); }
@@ -556,7 +555,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     L = L.slice(0, 2).concat(sortTail(L.slice(2)));
     for (var i = 2; i < L.length; i++) {
       var it = L[i];
-      html += '<section class="card fold-card" id="sec-' + it.id + '"><details class="fold" data-fold="' + it.id + '"' + foldAttr(it.id) + '><summary><h2 class="fold-h' + (itemDone(current, s, it) && styleCfg().strike ? ' is-struck' : '') + '">' + it.label + '</h2>' + (itemDone(current, s, it) ? '<span class="fold-prog">' + it.n + ' / ' + it.n + '</span><span class="fold-check">✓</span>' : '<span class="fold-prog">' + shownVal(current, s, it.id) + ' / ' + it.n + '</span>') + '</summary>';
+      html += '<section class="card fold-card" id="sec-' + it.id + '"><details class="fold" data-fold="' + it.id + '"' + foldAttr(it.id) + '><summary><h2 class="fold-h' + (itemDone(current, s, it) && styleCfg().strike ? ' is-struck' : '') + '">' + it.label + '</h2>' + (itemDone(current, s, it) ? '<span class="fold-prog" style="color:#2e9e5b;font-weight:700">' + it.n + ' / ' + it.n + '</span><span class="fold-check">✓</span>' : '<span class="fold-prog">' + shownVal(current, s, it.id) + ' / ' + it.n + '</span>') + '</summary>';
       if (it.id === "tevhid") html += '<p class="note">' + t("tevhidNote") + '</p>';
       html += counterHTML(it, s);
       if (it.id === "ayetelkursi") { html += '<p class="note">' + t("hatim") + ' ' + cyc("ayetelkursi") + '</p>'; }
@@ -577,6 +576,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     });
     sett += '<div class="check"><label><input type="checkbox" id="sortshow"' + (cfgGet().sortshow ? ' checked' : '') + '> <span>Sırala</span></label></div>';
     sett += '<div class="addrow"><input id="new-name" type="text" placeholder="' + t("name") + '"><input id="new-n" type="number" min="1" placeholder="' + t("count") + '"><button id="add-btn" class="primary">' + t("add") + '</button></div>';
+    sett += hatimForm();
     sett += '</section>';
     var fastHTML = '<section class="card" id="day-extra"><label class="check"><input type="checkbox" data-doneflag="fast"' + (s.flag_fast ? ' checked' : '') + '> Bugün oruç tuttum</label>' +
       '<label class="check' + (s.flag_sadaka && styleCfg().strike ? ' is-struck' : '') + '"><input type="checkbox" data-doneflag="sadaka"' + (s.flag_sadaka ? ' checked' : '') + '> Günlük sadakamı verdim</label>' +
@@ -592,10 +592,10 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       '</details></section>';
     document.getElementById("cards").dataset.fold = sc.fold ? "on" : "off";
     var keepY = window.scrollY;
-    document.getElementById("cards").innerHTML = fastHTML + html + juzCard() + notesHTML + sett.replace(/<\/section>$/, alertHTML() + monthHTML + styleHTML + langHTML + '</section>');
+    document.getElementById("cards").innerHTML = fastHTML + html + hatimCard() + juzCard() + notesHTML + sett.replace(/<\/section>$/, alertHTML() + monthHTML + styleHTML + langHTML + '</section>');
     (function () { var cc = document.getElementById("cards"); var fat = document.getElementById("sec-fatiha"); if (fat) { var fo = getOrder(), fi = fo.indexOf("fatiha"), ref = null, kids = [].slice.call(cc.children); for (var q = 0; q < kids.length; q++) { var m = /^sec-(.+)$/.exec(kids[q].id || ""); if (!m || ["fatiha", "tevhid", "namaz", "sureler"].indexOf(m[1]) >= 0) continue; if (fo.indexOf(m[1]) > fi) { ref = kids[q]; break; } } if (ref) cc.insertBefore(fat, ref); else { var dn = document.getElementById("day-notes"); cc.insertBefore(fat, dn || null); } } (function () { ["sec-fatiha", "sec-tevhid", "sec-namaz", "sec-sureler"].forEach(function (id) { var el = document.getElementById(id); if (el) cc.insertBefore(el, cc.firstChild); }); })(); })();
     window.scrollTo(0, keepY);
-    (function () { var b = document.getElementById("day-extra"); if (b) b.parentNode.insertBefore(b, b.parentNode.firstChild); var n = document.getElementById("sec-namaz"); if (n) n.parentNode.insertBefore(n, n.parentNode.firstChild); })();
+    (function () { var n = document.getElementById("sec-namaz"); if (n) n.parentNode.insertBefore(n, n.parentNode.firstChild); var b = document.getElementById("day-extra"); if (b) b.parentNode.insertBefore(b, b.parentNode.firstChild); })();
 
     var done = 0, all = L.length + (mi === 0 ? 1 : 0);
     L.forEach(function (it) { if (itemDone(current, s, it)) done++; });
@@ -672,6 +672,17 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     return { read: {}, cur: 0, page: 0 };
   }
   function setJuz(o) { try { localStorage.setItem("recep-juz", JSON.stringify(o)); } catch (e) {} }
+  function hatimList() { try { var v = JSON.parse(localStorage.getItem("recep-hatim") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function hatimSave(v) { try { localStorage.setItem("recep-hatim", JSON.stringify(v)); } catch (e) {} }
+  function hatimCard() {
+    var L = hatimList(); if (!L.length) return '';
+    var rows = L.map(function (h) { return '<div class="check"><label>' + h.name + ' · ' + h.n + ' / ' + h.d + ' gün → <strong>' + Math.ceil(h.n / h.d) + '</strong> / gün</label></div>'; }).join("");
+    return '<section class="card" id="sec-hatim"><h2>Hatim</h2>' + rows + '</section>';
+  }
+  function hatimForm() {
+    var rows = hatimList().map(function (h, i) { return '<div class="check"><label>' + h.name + ' · ' + h.n + ' / ' + h.d + ' gün</label> <button data-hatimdel="' + i + '">Sil</button></div>'; }).join("");
+    return '<div class="check"><label>Hatim</label></div>' + rows + '<div class="addrow"><input id="hatim-name" type="text" placeholder="İsim"><input id="hatim-n" type="number" min="1" placeholder="Adet"><input id="hatim-d" type="number" min="1" placeholder="Gün"><button id="hatim-add" class="primary">Ekle</button></div>';
+  }
   function juzCard() {
     var j = getJuz(), grid = '';
     for (var n = 1; n <= 30; n++) {
@@ -856,6 +867,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     if (mv) { e.preventDefault(); e.stopPropagation(); moveItem(mv.getAttribute("data-mv"), parseInt(mv.getAttribute("data-dir"), 10), mv.getAttribute("data-all") === "1"); return; }
     var b = e.target.closest("button");
     if (!b || b.disabled) return;
+    if (b.id === "hatim-add") { var hn = document.getElementById("hatim-name").value.trim(), hc = parseInt(document.getElementById("hatim-n").value, 10), hd = parseInt(document.getElementById("hatim-d").value, 10); if (hn && hc > 0 && hd > 0) { var HL = hatimList(); HL.push({ name: hn, n: hc, d: hd }); hatimSave(HL); renderDay(); } return; }
+    if (b.dataset.hatimdel !== undefined) { var HL2 = hatimList(); HL2.splice(parseInt(b.dataset.hatimdel, 10), 1); hatimSave(HL2); renderDay(); return; }
     if (b.dataset.juz) {
       var jz = getJuz(), jn = b.dataset.juz;
       jz.read[jn] = !jz.read[jn];

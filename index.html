@@ -460,7 +460,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   }
 
   function chk(k, label, s) {
-    return '<label class="check' + (s[k] && styleCfg().strike ? ' is-struck' : '') + '"><input type="checkbox" data-check="' + k + '"' + (s[k] ? " checked" : "") + '> <span>' + label + '</span></label>';
+    return '<label class="check"><input type="checkbox" data-check="' + k + '"' + (s[k] ? " checked" : "") + '> <span>' + label + '</span></label>';
   }
 
   function counterHTML(it, s) {
@@ -531,7 +531,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   function renderDay() {
     var s = load(current), dec = decade(current), html = "";
 
-    html += '<section class="card fold-card" id="sec-sureler"><details class="fold" data-fold="sureler"' + foldAttr("sureler") + '><summary><h2 class="fold-h">' + t("sureler") + ' <small>' + t("yapildi") + '</small></h2></summary>' +
+    html += '<section class="card fold-card" id="sec-sureler"><details class="fold" data-fold="sureler"' + foldAttr("sureler") + '><summary><h2 class="fold-h' + (s.yasin && s.mulk && s.vakia && styleCfg().strike ? ' is-struck' : '') + '">' + t("sureler") + ' <small>' + t("yapildi") + '</small></h2>' + (s.yasin && s.mulk && s.vakia ? '<span class="fold-check">✓</span>' : '') + '</summary>' +
       chk("yasin", t("yasin"), s) + chk("mulk", t("mulk"), s) + chk("vakia", t("vakia"), s) + '</details></section>';
 
     if (mi === 0) html += '<section class="card" id="sec-namaz"><h2>' + t("namaz") + ' <small>' + dayLabel(current) + '</small></h2>' +
@@ -555,7 +555,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     L = L.slice(0, 2).concat(sortTail(L.slice(2)));
     for (var i = 2; i < L.length; i++) {
       var it = L[i];
-      html += '<section class="card fold-card" id="sec-' + it.id + '"><details class="fold" data-fold="' + it.id + '"' + foldAttr(it.id) + '><summary><h2 class="fold-h' + (itemDone(current, s, it) && styleCfg().strike ? ' is-struck' : '') + '">' + it.label + '</h2>' + (itemDone(current, s, it) ? '<span class="fold-check">✓</span><span class="fold-prog">' + it.n + ' / ' + it.n + '</span>' : '<span class="fold-prog">' + shownVal(current, s, it.id) + ' / ' + it.n + '</span>') + '</summary>';
+      html += '<section class="card fold-card" id="sec-' + it.id + '"><details class="fold" data-fold="' + it.id + '"' + foldAttr(it.id) + '><summary><h2 class="fold-h' + (itemDone(current, s, it) && styleCfg().strike ? ' is-struck' : '') + '">' + it.label + '</h2>' + (itemDone(current, s, it) ? '<span class="fold-check">✓</span><span class="fold-prog">' + it.n + ' / ' + it.n + '</span>' : '<span class="fold-prog">' + shownVal(current, s, it.id) + ' / ' + it.n + '</span>') + (cfgGet().sortshow && ['fatiha','ikhlas','ayetelkursi','tevhid'].indexOf(it.id) < 0 ? mvStack(it.id) : '') + '</summary>';
       if (it.id === "tevhid") html += '<p class="note">' + t("tevhidNote") + '</p>';
       html += counterHTML(it, s);
       if (it.id === "ayetelkursi") { html += '<p class="note">' + t("hatim") + ' ' + cyc("ayetelkursi") + '</p>'; }
@@ -574,6 +574,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       sett += '<div class="check mvrow"><label><input type="checkbox" data-show="' + x.id + '"' + (isVis(x.id) ? " checked" : "") + '> <span>' + x.label + ' (' + x.n + ')</span></label>' + (isExtra ? ' <button data-remove="' + x.id + '">' + t("remove") + '</button>' : '') + '</div>';
     });
     sett += '<div class="addrow"><input id="new-name" type="text" placeholder="' + t("name") + '"><input id="new-n" type="number" min="1" placeholder="' + t("count") + '"><button id="add-btn" class="primary">' + t("add") + '</button></div>';
+    sett += '<div class="check"><label><input type="checkbox" id="sortshow"' + (cfgGet().sortshow ? ' checked' : '') + '> <span>Sırala</span></label></div>';
     sett += '</section>';
     var fastHTML = '<section class="card" id="day-extra"><label class="check"><input type="checkbox" data-doneflag="fast"' + (s.flag_fast ? ' checked' : '') + '> Bugün oruç tuttum</label>' +
       '<label class="check' + (s.flag_sadaka && styleCfg().strike ? ' is-struck' : '') + '"><input type="checkbox" data-doneflag="sadaka"' + (s.flag_sadaka ? ' checked' : '') + '> Günlük sadakamı verdim</label>' +
@@ -770,11 +771,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     if (e.target.id === "cardmode") { var c = styleCfg(); c.fold = e.target.value === "fold"; setStyleCfg(c); renderDay(); }
     if (e.target.id === "strikemode") { var c2 = styleCfg(); c2.strike = e.target.value === "yes"; setStyleCfg(c2); renderDay(); }
   });
+  app.addEventListener("change", function (e) { if (e.target && e.target.id === "sortshow") { var cc = cfgGet(); cc.sortshow = e.target.checked; cfgSave(cc); renderDay(); } });
   app.addEventListener("input", function (e) { var c = e.target; if (c.dataset && c.dataset.daynote !== undefined) { var fs = load(current); fs.note = c.value; save(current, fs); var cr = document.getElementById("carry-row"); if (cr) cr.hidden = !(c.value.trim() || fs.carryId); } });
   var dragState = null, dragTimer = null, suppressClick = false;
   function visibleTail() { return list().filter(function (x, idx) { return idx < 2 || isVis(x.id); }).slice(2).map(function (x) { return x.id; }); }
   function blockScroll(ev) { if (dragState) ev.preventDefault(); }
   app.addEventListener("pointerdown", function (e) {
+    return;
     var det = e.target.closest && e.target.closest("details.fold[data-fold]"); if (!det) return;
     var sm = det.querySelector(":scope > summary"); if (!sm) return;
     var sr = sm.getBoundingClientRect(); if (e.clientY < sr.top || e.clientY > sr.bottom) return;

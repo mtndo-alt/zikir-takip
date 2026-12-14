@@ -340,6 +340,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   var foldOpen = {};
   function styleCfg() { try { var v = JSON.parse(localStorage.getItem("recep-style") || "null"); if (v && typeof v === "object") return { fold: v.fold === true, strike: v.strike === true }; } catch (e) {} return { fold: false, strike: false }; }
   function setStyleCfg(c) { try { localStorage.setItem("recep-style", JSON.stringify(c)); } catch (e) {} }
+  function carryList() { try { var v = JSON.parse(localStorage.getItem("recep-carry") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function setCarry(a) { try { localStorage.setItem("recep-carry", JSON.stringify(a)); } catch (e) {} }
+  function carryShown(d) { return carryList().filter(function (x) { return x.m === P() && x.d <= d; }); }
   function foldAttr(k) { if (!styleCfg().fold) return ' open'; return foldOpen[k] ? ' open' : ''; }
 
   function t(k) { return TX[lang][k] !== undefined ? TX[lang][k] : TX.tr[k]; }
@@ -504,8 +507,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   function renderDay() {
     var s = load(current), dec = decade(current), html = "";
 
-    html += '<section class="card" id="sec-sureler"><h2>' + t("sureler") + ' <small>' + t("yapildi") + '</small></h2>' +
-      chk("yasin", t("yasin"), s) + chk("mulk", t("mulk"), s) + chk("vakia", t("vakia"), s) + '</section>';
+    html += '<section class="card fold-card" id="sec-sureler"><details class="fold" data-fold="sureler"' + foldAttr("sureler") + '><summary><h2 class="fold-h">' + t("sureler") + ' <small>' + t("yapildi") + '</small></h2></summary>' +
+      chk("yasin", t("yasin"), s) + chk("mulk", t("mulk"), s) + chk("vakia", t("vakia"), s) + '</details></section>';
 
     if (mi === 0) html += '<section class="card" id="sec-namaz"><h2>' + t("namaz") + ' <small>' + dayLabel(current) + '</small></h2>' +
       '<details><summary>' + t("namazDetay") + '</summary><p class="note">' + t("namazDesc") + '</p></details>' +
@@ -547,9 +550,17 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     });
     sett += '<div class="addrow"><input id="new-name" type="text" placeholder="' + t("name") + '"><input id="new-n" type="number" min="1" placeholder="' + t("count") + '"><button id="add-btn" class="primary">' + t("add") + '</button></div></section>';
     var fastHTML = '<section class="card" id="day-extra"><label class="check"><input type="checkbox" data-doneflag="fast"' + (s.flag_fast ? ' checked' : '') + '> Bugün oruç tuttum</label>' +
-      '<label class="check"><input type="checkbox" data-doneflag="sadaka"' + (s.flag_sadaka ? ' checked' : '') + '> Günlük sadakayı verdim</label>' +
+      '<label class="check"><input type="checkbox" data-doneflag="sadaka"' + (s.flag_sadaka ? ' checked' : '') + '> Günlük sadakamı verdim</label>' +
       '</section>';
-    var notesHTML = '<section class="card" id="day-notes"><h2>Notlarım</h2><textarea data-daynote rows="3" style="width:100%;box-sizing:border-box">' + String(s.note || '').replace(/</g, '&lt;') + '</textarea></section>';
+    var escN = function (x) { return String(x).replace(/</g, '&lt;'); };
+    var carryHTML = carryShown(current).map(function (x) {
+      return '<label class="check"><input type="checkbox" data-carrydone="' + x.id + '"> ' + escN(x.text) + ' <small>(' + x.d + '. gün)</small></label>';
+    }).join('');
+    var notesHTML = '<section class="card fold-card" id="day-notes"><details class="fold" data-fold="notes"' + foldAttr("notes") + '><summary><h2 class="fold-h">Notlarım</h2></summary>' +
+      '<textarea data-daynote rows="3" style="width:100%;box-sizing:border-box">' + escN(s.note || '') + '</textarea>' +
+      '<label class="check" id="carry-row"' + ((s.note || s.carryId) ? '' : ' hidden') + '><input type="checkbox" data-carrynote' + (s.carryId ? ' checked' : '') + '> Tamamlanana kadar ertele</label>' +
+      (carryHTML ? '<p class="note">Ertelenenler</p>' + carryHTML : '') +
+      '</details></section>';
     document.getElementById("cards").dataset.fold = sc.fold ? "on" : "off";
     var keepY = window.scrollY;
     document.getElementById("cards").innerHTML = fastHTML + html + juzCard() + notesHTML + sett.replace(/<\/section>$/, alertHTML() + monthHTML + styleHTML + langHTML + '</section>');
@@ -596,7 +607,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     var rows = list().filter(function (x, idx) { return idx < 2 || isVis(x.id); }).filter(function (it) { return itemDone(d, s, it); }).map(function (it) {
       return '<li>' + it.label + ' · ' + shownVal(d, s, it.id) + '/' + it.n + ' ✓</li>';
     }).join('');
-    var sur = [["yasin", "Yâsîn"], ["mulk", "Mülk"], ["vakia", "Vâkıa"], ["flag_fast", "Bugün oruç tuttum"], ["flag_sadaka", "Günlük sadakayı verdim"]].filter(function (p) { return s[p[0]]; }).map(function (p) { return '<li>' + p[1] + ' · ✓</li>'; }).join('');
+    var sur = [["yasin", "Yâsîn"], ["mulk", "Mülk"], ["vakia", "Vâkıa"], ["flag_fast", "Bugün oruç tuttum"], ["flag_sadaka", "Günlük sadakamı verdim"]].filter(function (p) { return s[p[0]]; }).map(function (p) { return '<li>' + p[1] + ' · ✓</li>'; }).join('');
     var noteHTML = s.note ? '<p class="note" style="white-space:pre-wrap">' + String(s.note).replace(/</g, '&lt;') + '</p>' : '';
     var box = document.createElement("div");
     box.id = "day-pop"; box.className = "pop";
@@ -714,14 +725,26 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
 
   function itemDone(d, s, it) { if (it.id === "fatiha" || it.id === "ikhlas") return !!s["flag_" + it.id]; return shownVal(d, s, it.id) >= it.n || !!s["flag_" + it.id]; }
   function quickInc(id, step) { var qs = load(current), it = find(id), old = getVal(qs, id); qs[id] = id === "tevhid" ? Math.max(0, old + step) : Math.max(0, Math.min(it.n, old + step)); buzzHundred(id, old, qs[id]); save(current, qs); renderDay(); }
-  app.addEventListener("change", function (e) { var c = e.target; if (c.dataset && c.dataset.doneflag) { var fs = load(current); fs["flag_" + c.dataset.doneflag] = c.checked; if (c.checked && c.dataset.doneflag !== "fast" && c.dataset.doneflag !== "sadaka") fs[c.dataset.doneflag] = getVal(fs, c.dataset.doneflag) + 1; save(current, fs); renderDay(); } });
+  app.addEventListener("change", function (e) { var c = e.target;
+    if (c.hasAttribute && c.hasAttribute("data-carrynote")) {
+      var fn = load(current), list = carryList();
+      if (c.checked) { var nid = "c" + Date.now(); fn.carryId = nid; list.push({ id: nid, text: (fn.note || "").trim() || "(not yazılmadı)", m: P(), d: current }); }
+      else { list = list.filter(function (x) { return x.id !== fn.carryId; }); fn.carryId = null; }
+      save(current, fn); setCarry(list); renderDay(); return;
+    }
+    if (c.hasAttribute && c.hasAttribute("data-carrydone")) {
+      var cid = c.getAttribute("data-carrydone"), cl = carryList(), item = cl.filter(function (x) { return x.id === cid; })[0];
+      if (item) { var src = load(item.d); if (src.carryId === cid) { src.carryId = null; save(item.d, src); } }
+      setCarry(cl.filter(function (x) { return x.id !== cid; })); renderDay(); return;
+    }
+  if (c.dataset && c.dataset.doneflag) { var fs = load(current); fs["flag_" + c.dataset.doneflag] = c.checked; if (c.checked && c.dataset.doneflag !== "fast" && c.dataset.doneflag !== "sadaka") fs[c.dataset.doneflag] = getVal(fs, c.dataset.doneflag) + 1; save(current, fs); renderDay(); } });
 
   app.addEventListener("toggle", function (e) { var d = e.target; if (d && d.dataset && d.dataset.fold) foldOpen[d.dataset.fold] = d.open; }, true);
   app.addEventListener("change", function (e) {
     if (e.target.id === "cardmode") { var c = styleCfg(); c.fold = e.target.value === "fold"; setStyleCfg(c); renderDay(); }
     if (e.target.id === "strikemode") { var c2 = styleCfg(); c2.strike = e.target.value === "yes"; setStyleCfg(c2); renderDay(); }
   });
-  app.addEventListener("input", function (e) { var c = e.target; if (c.dataset && c.dataset.daynote !== undefined) { var fs = load(current); fs.note = c.value; save(current, fs); } });
+  app.addEventListener("input", function (e) { var c = e.target; if (c.dataset && c.dataset.daynote !== undefined) { var fs = load(current); fs.note = c.value; save(current, fs); var cr = document.getElementById("carry-row"); if (cr) cr.hidden = !(c.value.trim() || fs.carryId); } });
   app.addEventListener("click", function (e) {
     var b = e.target.closest("button");
     if (!b || b.disabled) return;

@@ -400,7 +400,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   }
   function wrapCycles(s) {
     list().forEach(function (it) {
-      if (it.id === "tevhid") return;
+      if (it.id === "tevhid" || s["flag_" + it.id]) return;
       var v = getVal(s, it.id);
       if (v >= it.n) {
         try { localStorage.setItem("recep-cyc-" + it.id, String(cyc(it.id) + Math.floor(v / it.n))); } catch (e) {}
@@ -479,7 +479,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       (it.id === "fatiha" ? '' : '<label class="check"><input type="checkbox" data-doneflag="' + it.id + '"' + (s["flag_" + it.id] ? ' checked' : '') + '> ' + t("recited") + '</label>') + '</div>' +
       '<div class="counter-btns">' +
         '<input type="number" min="0" class="cnt" id="set-' + it.id + '" placeholder="' + t("count") + '">' +
-        '<button data-setbtn="' + it.id + '" aria-label="+">+</button>' +
+        '<button data-setbtn="' + it.id + '" aria-label="+">+</button>' + (it.n > 100 ? '<button data-plus100="' + it.id + '" aria-label="+100">+100</button>' : '') +
         '<button data-sub="' + it.id + '" aria-label="' + t("minus") + '">' + t("minus") + '</button>' +
         '<button data-reset="' + it.id + '">' + t("reset") + '</button>' +
         ''  +
@@ -785,7 +785,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       setCarry(cl.filter(function (x) { return x.id !== cid; })); renderDay(); return;
     }
   if (c.dataset && c.dataset.doneflag === "fatihaikhlas") { var fk = load(current); fk.flag_fatiha = c.checked; fk.flag_ikhlas = c.checked; save(current, fk); renderDay(); return; }
-  if (c.dataset && c.dataset.doneflag) { var fs = load(current); fs["flag_" + c.dataset.doneflag] = c.checked; if (c.checked && c.dataset.doneflag !== "fast" && c.dataset.doneflag !== "sadaka") fs[c.dataset.doneflag] = getVal(fs, c.dataset.doneflag) + 1; save(current, fs); renderDay(); } });
+  if (c.dataset && c.dataset.doneflag) { var fs = load(current); fs["flag_" + c.dataset.doneflag] = c.checked; if (c.dataset.doneflag !== "fast" && c.dataset.doneflag !== "sadaka") { var dfk = c.dataset.doneflag, dfi = find(dfk); if (c.checked) { if (dfi) { fs["pre_" + dfk] = getVal(fs, dfk); fs[dfk] = Math.max(getVal(fs, dfk), dfi.n); } } else if (typeof fs["pre_" + dfk] === "number") { fs[dfk] = fs["pre_" + dfk]; delete fs["pre_" + dfk]; } } save(current, fs); renderDay(); } });
 
   app.addEventListener("toggle", function (e) { var d = e.target; if (d && d.dataset && d.dataset.fold) foldOpen[d.dataset.fold] = d.open; }, true);
   app.addEventListener("change", function (e) {
@@ -941,6 +941,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       save(current, ss); renderDay(); return;
     }
     if (b.dataset.zik) { openZik(b.dataset.zik); return; }
+    if (b.dataset.plus100) { quickInc(b.dataset.plus100, 100); return; }
     var s = load(current);
     if (b.dataset.inc) {
       var it = find(b.dataset.inc);

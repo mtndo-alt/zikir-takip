@@ -544,7 +544,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       '<label class="check"><input type="checkbox" data-check="namazdec"' + (decDone(dec) ? " checked" : "") + '> <span>' + t("namazDone") + '</span></label>' +
       '</details></section>';
 
-    if (isVis("fatiha")) html += '<section class="card fold-card" id="sec-fatiha"><details class="fold" data-fold="fatiha"' + foldAttr('fatiha') + '><summary><h2 class="fold-h">' + t("fatihaTitle") + '</h2>' + (s.flag_ikhlas ? '<span class="fold-prog" style="color:#2e9e5b;font-weight:700">100 / 100</span><span class="fold-check">✓</span>' : '<span class="fold-prog">' + shownVal(current, s, "ikhlas") + ' / 100</span>') + '</summary>' +
+    if (isVis("fatiha")) html += '<section class="card fold-card" id="sec-fatiha"><details class="fold" data-fold="fatiha"' + foldAttr('fatiha') + '><summary><h2 class="fold-h' + (s.flag_ikhlas ? ' is-struck' : '') + '">' + t("fatihaTitle") + '</h2>' + (s.flag_ikhlas ? '<span class="fold-prog" style="color:#2e9e5b;font-weight:700">100 / 100</span><span class="fold-check">✓</span>' : '<span class="fold-prog">' + shownVal(current, s, "ikhlas") + ' / 100</span>') + '</summary>' +
       '<p class="note">7 Fâtiha, ardından 100 İhlâs</p>' + counterHTML(ALL[1], s) + '</details></section>';
 
     var sum = 0;

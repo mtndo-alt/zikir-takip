@@ -214,6 +214,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     <p class="note" id="zik-target"></p>
     <div class="bar" style="width:min(72vw,300px)"><i id="zik-bar"></i></div>
     <button class="big" id="zik-tap"></button>
+    <button id="zik-plus100" hidden>+100</button>
     <button id="zik-lock"></button>
     <button id="zik-close"></button>
   </div>
@@ -479,8 +480,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       (it.id === "fatiha" ? '' : '<label class="check"><input type="checkbox" data-doneflag="' + it.id + '"' + (s["flag_" + it.id] ? ' checked' : '') + '> ' + t("recited") + '</label>') + '</div>' +
       '<div class="counter-btns">' +
         '<input type="number" min="0" class="cnt" id="set-' + it.id + '" placeholder="' + t("count") + '">' +
-        '<button data-setbtn="' + it.id + '" aria-label="+">+</button>' + (it.n > 100 ? '<button data-plus100="' + it.id + '" aria-label="+100">+100</button>' : '') +
-        '<button data-sub="' + it.id + '" aria-label="' + t("minus") + '">' + t("minus") + '</button>' +
+        '<button data-setbtn="' + it.id + '" aria-label="+">+</button>' +
+        '<button data-sub="' + it.id + '" aria-label="' + t("minus") + '">' + t("minus") + '</button>' + (it.n > 100 ? '<button data-plus100="' + it.id + '" aria-label="+100">+100</button>' : '') +
         '<button data-reset="' + it.id + '">' + t("reset") + '</button>' +
         ''  +
       '</div></div>';
@@ -751,13 +752,20 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     if (mode !== "snd") { try { if (navigator.vibrate) navigator.vibrate([250]); } catch (e) {} }
     if (mode !== "vib") beep();
   }
-  function openZik(id) { zikId = id; drawZik(); document.getElementById("zik").hidden = false; }
+  function openZik(id) { zikId = id; drawZik(); var zp = document.getElementById("zik-plus100"); if (zp) zp.hidden = !(find(id) && find(id).n > 100); document.getElementById("zik").hidden = false; }
   function closeZik() { document.getElementById("zik").hidden = true; zikId = null; renderDay(); }
 
   document.getElementById("zik-tap").addEventListener("click", function () {
     var s = load(current), it = find(zikId);
     var oldV = getVal(s, zikId);
     s[zikId] = zikId === "tevhid" ? oldV + 1 : Math.min(it.n, oldV + 1);
+    buzzHundred(zikId, oldV, s[zikId]);
+    save(current, s);
+    drawZik();
+  });
+  document.getElementById("zik-plus100").addEventListener("click", function () {
+    var s = load(current), it = find(zikId), oldV = getVal(s, zikId);
+    s[zikId] = zikId === "tevhid" ? oldV + 100 : Math.min(it.n, oldV + 100);
     buzzHundred(zikId, oldV, s[zikId]);
     save(current, s);
     drawZik();
@@ -785,7 +793,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       setCarry(cl.filter(function (x) { return x.id !== cid; })); renderDay(); return;
     }
   if (c.dataset && c.dataset.doneflag === "fatihaikhlas") { var fk = load(current); fk.flag_fatiha = c.checked; fk.flag_ikhlas = c.checked; save(current, fk); renderDay(); return; }
-  if (c.dataset && c.dataset.doneflag) { var fs = load(current); fs["flag_" + c.dataset.doneflag] = c.checked; if (c.dataset.doneflag !== "fast" && c.dataset.doneflag !== "sadaka") { var dfk = c.dataset.doneflag, dfi = find(dfk); if (c.checked) { if (dfi) { fs["pre_" + dfk] = getVal(fs, dfk); fs[dfk] = Math.max(getVal(fs, dfk), dfi.n); } } else if (typeof fs["pre_" + dfk] === "number") { fs[dfk] = fs["pre_" + dfk]; delete fs["pre_" + dfk]; } } save(current, fs); renderDay(); } });
+  if (c.dataset && c.dataset.doneflag) { var fs = load(current); fs["flag_" + c.dataset.doneflag] = c.checked; if (c.dataset.doneflag !== "fast" && c.dataset.doneflag !== "sadaka") { var dfk = c.dataset.doneflag, dfi = find(dfk); if (c.checked) { if (dfi) { var before = getVal(fs, dfk); fs["add_" + dfk] = Math.max(0, dfi.n - before); fs[dfk] = Math.max(before, dfi.n); } } else if (typeof fs["add_" + dfk] === "number") { fs[dfk] = Math.max(0, getVal(fs, dfk) - fs["add_" + dfk]); delete fs["add_" + dfk]; } } save(current, fs); renderDay(); } });
 
   app.addEventListener("toggle", function (e) { var d = e.target; if (d && d.dataset && d.dataset.fold) foldOpen[d.dataset.fold] = d.open; }, true);
   app.addEventListener("change", function (e) {

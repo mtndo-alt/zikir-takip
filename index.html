@@ -423,7 +423,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       if (it.id === "fatiha") return;
       var target = it.id === "tevhid" ? tevT(d) : it.n;
       var carryIn = it.id === "tevhid" && d > 1 ? Math.max(0, tevEff(d - 1) - tevT(d - 1)) : 0;
-      if (getVal(s, it.id) + carryIn >= target && !s["flag_" + it.id]) s["flag_" + it.id] = true;
+      if (getVal(s, it.id) + carryIn >= target) { if (!s["flag_" + it.id]) s["flag_" + it.id] = true; }
+      else if (s["flag_" + it.id]) { s["flag_" + it.id] = false; }
     });
   }
   function save(d, s) {

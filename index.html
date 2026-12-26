@@ -745,7 +745,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     return '<table class="monthtab" style="width:100%;border-collapse:collapse;font-size:14px"><tbody>' + rows + '</tbody></table>';
   }
   function renderCal() {
-    var html = '<h2>' + t("calTitle") + '</h2>';
+    var html = '<h2 style="display:flex;align-items:center;gap:10px;justify-content:space-between">' + t("calTitle") + ' <button type="button" id="cal-ez" style="font-size:13px;font-weight:700;padding:4px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer">EZ</button></h2>';
     html += '<div class="cal">';
     for (var d = 1; d <= 30; d++) {
       var tv = Math.min(tevEff(d), tevT(d)), pct = Math.min(100, Math.round(tv / tevT(d) * 100)), hue = 270 - 130 * pct / 100;
@@ -1014,6 +1014,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       if (settOpen) document.getElementById("sett-card").scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
+    if (b.id === "cal-ez") { var ovz = document.createElement("div"); ovz.className = "izm"; ovz.innerHTML = '<div class="izm-box"><button type="button" class="izm-x" aria-label="Kapat">×</button><h3 style="margin:0 0 10px">' + t("calTitle") + '</h3>' + monthView() + '</div>'; app.appendChild(ovz); return; }
     if (b.id === "cal-btn") {
       var cl = document.getElementById("cal");
       cl.hidden = !cl.hidden;

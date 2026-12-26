@@ -37,7 +37,7 @@ body {
 .note { color: var(--muted); font-size: 13px; margin: 0; }
 .daybar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .daybar select { flex: 1 1 160px; }
-.daybar .progress { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; margin-left: auto; }
+.greg-top { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; } .daybar .progress { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; margin-left: auto; }
 .anchor { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .card { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 20px 4px; display: grid; gap: 12px; }
 .card:last-of-type { border-bottom: 0; }
@@ -99,6 +99,9 @@ details p { font-size: 14px; }
 #cards .sett-fold > summary::before { display: inline-block !important; }
 .fold-h { display: block; flex: 1 1 auto; margin: 0; font-size: 16px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+.qbtn { width: 16px; height: 16px; border-radius: 50%; border: 0; padding: 0; background: var(--accent, #7a5af8); color: #fff; font-weight: 700; font-size: 10px; line-height: 16px; text-align: center; cursor: pointer; box-shadow: 0 0 0 0 rgba(122,90,248,.45); animation: qpulse 2.4s ease-out infinite; } @keyframes qpulse { 0% { box-shadow: 0 0 0 0 rgba(122,90,248,.45); } 70%, 100% { box-shadow: 0 0 0 4px rgba(122,90,248,0); } } @media (prefers-reduced-motion: reduce) { .qbtn { animation: none; } } .izahat-row { margin-top: 8px; } .izm { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; } .izm-box { background: var(--card, #fff); color: var(--fg, #111); max-width: 520px; width: 100%; max-height: 85vh; overflow: auto; border-radius: 12px; padding: 22px 16px 16px; position: relative; } .izm-x { position: absolute; top: 6px; right: 10px; background: none; border: 0; font-size: 26px; line-height: 1; color: var(--fg, #111); cursor: pointer; } .izm-body { font-size: 15px; line-height: 1.5; }
+#app.bigtext { zoom: 1.25; } .bigrow { margin: 6px 0; }
+.izahat { margin-top: 10px; } .izahat > summary { cursor: pointer; font-weight: 700; font-size: 15px; color: var(--accent, #7a5af8); list-style: none; display: flex; align-items: center; gap: 6px; } .izahat > summary::-webkit-details-marker { display: none; } .izahat > summary::before { content: "▸"; font-size: 14px; line-height: 1; flex-shrink: 0; } .izahat[open] > summary::before { content: "▾"; } .izahat-body { margin-top: 8px; line-height: 1.5; font-size: 15px; }
 .fold-h.is-struck { text-decoration: line-through; opacity: 0.6; }
 .check.is-struck span { text-decoration: line-through; opacity: 0.6; }
 #cards summary { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -193,12 +196,14 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       <option value="gokyuzu">Gökyüzü</option>
     </select>
     <button id="cal-btn" type="button"></button>
+    <button id="sum-btn" type="button"></button>
   </header>
 
   <div class="daybar">
     <button id="prev"></button>
     <select id="day"></select>
     <button id="next"></button>
+    <span class="greg-top" id="greg-top"></span>
     <span class="progress" id="progress"></span>
   </div>
 
@@ -253,7 +258,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       ikhlasNote: "İhlâs 100 defa okunur.",
       tevhidNote: "Receb’in 1’inden Kadir Gecesi’ne (Ramazan 27) kadar her gün. Her 100’ün 99’u: Lâ ilâhe illallâh. 100’üncüsü: Lâ ilâhe illallâh Muhammedün Resûlullâh.",
       total: "Toplam (1–30):",
-      tap: "Tık", minus: "−", reset: "Sıfırla", confirm: "Emin misin?", yes: "Evet", no: "Hayır", target: "hedef", remain: "kalan:", hatim: "Hatim:", completed: "tamamlanan:", juzTitle: "Kur'an cüzleri", juzPage: "sayfa", juzLast: "Son kalınan:", closeHint: "Kapatmak için tıklayın",
+      tap: "Tık", minus: "−", shareTitle: "Paylaş", shareWa: "WhatsApp ile paylaş", shareCopy: "Metni kopyala", shareMsg: "Recep-i Şerif ibadet programı: ", streak: "Seri: {n} gün üst üste", bkTitle: "Yedekleme", bkNote: "Dışa aktar, kayıtlı her şeyin metnini oluşturur. Metni kopyalayıp başka yerde sakla. Geri yüklemek için metni kutuya yapıştırıp Geri yükle'ye bas.", bkExport: "Dışa aktar", bkCopy: "Kopyala", bkRestore: "Geri yükle", bkCount: "{n} kayıt. Bu metni kopyalayıp başka yerde sakla.", bkCopied: "Kopyalandı.", bkCopyFail: "Kopyalanamadı: metni seçip elle kopyala.", bkRestored: "{n} kayıt geri yüklendi.", bkBad: "Geçersiz metin.", hsPart: "{c} gün × {x}", dagilim: "Dağılım", chartTitle: "Grafik: günlük okunan / kota", chartNote: "Barlar: okunan · Turuncu çizgi: günlük kota · Toplam {s} / 99 000 (%{p})", dayTip: "{k}. gün: {v}", reset: "Sıfırla", confirm: "Emin misin?", yes: "Evet", no: "Hayır", target: "hedef", remain: "kalan:", hatim: "Hatim:", completed: "tamamlanan:", juzTitle: "Kur'an cüzleri", juzPage: "sayfa", juzLast: "Son kalınan:", closeHint: "Kapatmak için tıklayın",
       lock: "Kilitle", unlock: "Kilidi aç", locked: "Kilitli", close: "Kapat",
       cal: "Takvim", calTitle: "Receb takvimi", others: "Şaban ve Ramazan", othersNote: "Bu aylara ait namazlar ve dualar henüz eklenmedi.",
       foot: "Kaynak: Duâ ve İbâdetler, Fazilet Neşriyat.",
@@ -278,7 +283,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       ikhlasNote: "100 İhlâs par jour.",
       tevhidNote: "Du 1er de Receb jusqu'à la nuit du Destin (27 de Ramadan), chaque jour. Sur chaque 100 : 99 fois Lâ ilâhe illallâh, et la 100e : Lâ ilâhe illallâh Muhammedün Resûlullâh.",
       total: "Total (1–30) :",
-      tap: "Tık", minus: "−", reset: "Remettre à 0", confirm: "Confirmer ?", yes: "Oui", no: "Non", target: "objectif", remain: "reste :", hatim: "Khatm :", completed: "accomplis :", juzTitle: "Cuz du Coran", juzPage: "page", juzLast: "Dernier arrêt :", closeHint: "Toucher pour fermer",
+      tap: "Tık", minus: "−", shareTitle: "Partager", shareWa: "Partager sur WhatsApp", shareCopy: "Copier le texte", shareMsg: "Programme d’adoration de Recep : ", streak: "Série : {n} jour(s) d’affilée", bkTitle: "Sauvegarde", bkNote: "Exporter crée le texte de tout ce qui est enregistré. Copie-le et garde-le ailleurs. Pour restaurer, colle le texte dans la case puis clique Restaurer.", bkExport: "Exporter", bkCopy: "Copier", bkRestore: "Restaurer", bkCount: "{n} entrées. Copie ce texte et garde-le ailleurs.", bkCopied: "Copié.", bkCopyFail: "Copie refusée : sélectionne le texte et copie à la main.", bkRestored: "{n} entrées restaurées.", bkBad: "Texte invalide.", hsPart: "{c} jour(s) à {x}", dagilim: "Répartition", chartTitle: "Graphique : lu par jour / quota", chartNote: "Barres : lu · pointillés orange : quota du jour · Total {s} / 99 000 ({p} %)", dayTip: "Jour {k} : {v}", reset: "Remettre à 0", confirm: "Confirmer ?", yes: "Oui", no: "Non", target: "objectif", remain: "reste :", hatim: "Khatm :", completed: "accomplis :", juzTitle: "Cuz du Coran", juzPage: "page", juzLast: "Dernier arrêt :", closeHint: "Toucher pour fermer",
       lock: "Verrouiller", unlock: "Déverrouiller", locked: "Verrouillé", close: "Fermer",
       cal: "Calendrier", calTitle: "Calendrier de Receb", others: "Chaabane et Ramazan", othersNote: "Les prières et duâs de ces mois ne sont pas encore ajoutés.",
       foot: "Source : Duâ ve İbâdetler, Fazilet Neşriyat.",
@@ -302,7 +307,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       ikhlasNote: "Ichlas 100 mal lesen.",
       tevhidNote: "Vom 1. Receb bis zur Nacht der Bestimmung (27. Ramadan), jeden Tag. Bei jeweils 100: 99 mal La ilaha illallah, und das 100. Mal: La ilaha illallah Muhammadun Rasulullah.",
       total: "Gesamt (1–30):",
-      tap: "Tippen", minus: "−", reset: "Zurücksetzen", confirm: "Sicher?", yes: "Ja", no: "Nein", target: "Ziel", remain: "übrig:", hatim: "Hatim:", completed: "abgeschlossen:", juzTitle: "Koran-Abschnitte (Dschuz)", juzPage: "Seite", juzLast: "Letzte Stelle:", closeHint: "Zum Schließen tippen",
+      tap: "Tippen", minus: "−", shareTitle: "Teilen", shareWa: "Per WhatsApp teilen", shareCopy: "Text kopieren", shareMsg: "Recep-Gebetsprogramm: ", streak: "Serie: {n} Tag(e) in Folge", bkTitle: "Sicherung", bkNote: "Exportieren erstellt den Text aller gespeicherten Daten. Kopiere ihn und bewahre ihn anderswo auf. Zum Wiederherstellen den Text in das Feld einfügen und auf Wiederherstellen tippen.", bkExport: "Exportieren", bkCopy: "Kopieren", bkRestore: "Wiederherstellen", bkCount: "{n} Einträge. Kopiere diesen Text und bewahre ihn auf.", bkCopied: "Kopiert.", bkCopyFail: "Kopieren abgelehnt: Text markieren und von Hand kopieren.", bkRestored: "{n} Einträge wiederhergestellt.", bkBad: "Ungültiger Text.", hsPart: "{c} Tag(e) à {x}", dagilim: "Verteilung", chartTitle: "Diagramm: täglich gelesen / Quota", chartNote: "Balken: gelesen · orange Linie: Tagesquota · Gesamt {s} / 99 000 ({p} %)", dayTip: "Tag {k}: {v}", reset: "Zurücksetzen", confirm: "Sicher?", yes: "Ja", no: "Nein", target: "Ziel", remain: "übrig:", hatim: "Hatim:", completed: "abgeschlossen:", juzTitle: "Koran-Abschnitte (Dschuz)", juzPage: "Seite", juzLast: "Letzte Stelle:", closeHint: "Zum Schließen tippen",
       lock: "Sperren", unlock: "Entsperren", locked: "Gesperrt", close: "Schließen",
       cal: "Kalender", calTitle: "Receb-Kalender", others: "Schaban und Ramadan", othersNote: "Gebete und Bittgebete für diese Monate sind noch nicht hinzugefügt.",
       foot: "Quelle: Duâ ve İbâdetler, Fazilet Neşriyat.",
@@ -326,7 +331,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       ikhlasNote: "Read Ikhlas 100 times.",
       tevhidNote: "From the 1st of Rajab until the Night of Power (27 Ramadan), every day. For every 100: 99 times La ilaha illallah, and the 100th: La ilaha illallah Muhammadur Rasulullah.",
       total: "Total (1–30):",
-      tap: "Tap", minus: "−", reset: "Reset", confirm: "Confirm?", yes: "Yes", no: "No", target: "goal", remain: "left:", hatim: "Khatm:", completed: "completed:", juzTitle: "Quran juz", juzPage: "page", juzLast: "Last stop:", closeHint: "Tap to close",
+      tap: "Tap", minus: "−", shareTitle: "Share", shareWa: "Share on WhatsApp", shareCopy: "Copy text", shareMsg: "Recep worship programme: ", streak: "Streak: {n} day(s) in a row", bkTitle: "Backup", bkNote: "Export creates the text of everything saved. Copy it and keep it elsewhere. To restore, paste the text in the box and tap Restore.", bkExport: "Export", bkCopy: "Copy", bkRestore: "Restore", bkCount: "{n} entries. Copy this text and keep it elsewhere.", bkCopied: "Copied.", bkCopyFail: "Copy refused: select the text and copy it by hand.", bkRestored: "{n} entries restored.", bkBad: "Invalid text.", hsPart: "{c} day(s) at {x}", dagilim: "Split", chartTitle: "Chart: read per day / quota", chartNote: "Bars: read · orange dashes: daily quota · Total {s} / 99 000 ({p} %)", dayTip: "Day {k}: {v}", reset: "Reset", confirm: "Confirm?", yes: "Yes", no: "No", target: "goal", remain: "left:", hatim: "Khatm:", completed: "completed:", juzTitle: "Quran juz", juzPage: "page", juzLast: "Last stop:", closeHint: "Tap to close",
       lock: "Lock", unlock: "Unlock", locked: "Locked", close: "Close",
       cal: "Calendar", calTitle: "Rajab calendar", others: "Sha'ban and Ramadan", othersNote: "Prayers and supplications for these months are not added yet.",
       foot: "Source: Duâ ve İbâdetler, Fazilet Neşriyat.",
@@ -367,7 +372,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   var zikId = null, zikPending = null;
   var settOpen = false;
   var foldOpen = {};
-  function styleCfg() { try { var v = JSON.parse(localStorage.getItem("recep-style") || "null"); if (v && typeof v === "object") return { fold: v.fold === true, strike: v.strike === true }; } catch (e) {} return { fold: false, strike: false }; }
+  function styleCfg() { try { var v = JSON.parse(localStorage.getItem("recep-style") || "null"); if (v && typeof v === "object") return { fold: v.fold !== false, strike: v.strike === true }; } catch (e) {} return { fold: true, strike: false }; }
   function setStyleCfg(c) { try { localStorage.setItem("recep-style", JSON.stringify(c)); } catch (e) {} }
   function carryList() { try { var v = JSON.parse(localStorage.getItem("recep-carry") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   function setCarry(a) { try { localStorage.setItem("recep-carry", JSON.stringify(a)); } catch (e) {} }
@@ -378,7 +383,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   function cfgGet() { try { return JSON.parse(localStorage.getItem("recep-cfg")) || {}; } catch (e) { return {}; } }
   function cfgSave(c) { try { localStorage.setItem("recep-cfg", JSON.stringify(c)); } catch (e) {} }
   function list() { var c = cfgGet(); return ALL.concat(c.extra || []); }
-  var DEFAULT_ON = ["fatiha", "ayetelkursi", "tevhid", "salavat", "istigfar"];
+  var DEFAULT_ON = ["fatiha", "tevhid", "salavat", "istigfar"];
+  var VIDEO_URL = "";
   function getOrder() { var all = list().map(function (x) { return x.id; }), o; try { o = JSON.parse(localStorage.getItem("recep-order") || "[]"); } catch (e) { o = []; } if (!Array.isArray(o)) o = []; o = o.filter(function (id) { return all.indexOf(id) >= 0; }); all.forEach(function (id) { if (o.indexOf(id) < 0) o.push(id); }); return o; }
   function sortTail(arr) { var o = getOrder(); return arr.slice().sort(function (a, b) { return o.indexOf(a.id) - o.indexOf(b.id); }); }
   function moveItem(id, dir, all) { var L = all ? list() : list().filter(function (x, idx) { return idx < 2 || isVis(x.id); }); var tail = sortTail(L.slice(2)).map(function (x) { return x.id; }); var k = tail.indexOf(id), t = k + dir; if (k < 0 || t < 0 || t >= tail.length) return; var o = getOrder(); var a = o.indexOf(id), b = o.indexOf(tail[t]); o[a] = tail[t]; o[b] = id; try { localStorage.setItem("recep-order", JSON.stringify(o)); } catch (e) {} renderDay(); }
@@ -480,8 +486,43 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     try { localStorage.setItem("recep-namaz-" + d, v ? "1" : "0"); } catch (e) {}
   }
 
+  var HALLEL_IZAHAT = '<p><b>Hazreti Üstazımızın tavsiyeleri</b><br>Müftü Abimiz Mustafa ÖZALTAN Abimizden menkulen,</p>' +
+    '<p>Hazreti Üstazımız; “Hatmi Hacekânı Kadiri hatimlerinde okuduğumuz 10 tane dua var, bunlardan biri YÂ HALLEL MÜŞKİLÂT duasıdır.</p>' +
+    '<p>548 (beş yüz kırk sekiz) defa “YAA HÂLLEL MÜŞKİLÂT” duası okunur ise hangi müşkili var ise hallolur evladım” buyurmuşlardır...</p>' +
+    '<p><b>İZAHAT:</b> Bir derdimiz mi var, bir sıkıntıya mı düştük, bir müşkilatımız mı var, darlandık mı, haksızlığa mı uğradık, mahkeme işimiz var bir türlü sonuçlanmıyor mu? Usulü belli…</p>' +
+    '<p>1 Fâtiha 3 İhlâs-ı Şerif okuyup Hz. Üstazımızın usulü ile hediye ediyoruz.</p>' +
+    '<p>Elimize tesbihimizi alıp, 548 defa “YÂ HALLEL MÜŞKİLÂT” duasını okuyup derdimizi sıkıntımızı Hz. Allah’a arz edip yardım diliyoruz.</p>' +
+    '<p>Müşkilâtımız halloluncaya kadar 3-5-7 defa yapabiliriz.</p>' +
+    '<p>Cuma günü salâ ile ezan arasında veya teheccüt vaktinde okunduğunda daha tesirli olacağı gibi, her vakitte de okuyabiliriz.</p>';
+  function tevChartHTML() {
+    var W = 320, H = 170, P = 26, days = 30, vals = [], quota = [], k, max = 1, sum = 0;
+    for (k = 1; k <= days; k++) { var v = getVal(load(k), "tevhid"), q = tevT(k); vals.push(v); quota.push(q); sum += v; max = Math.max(max, v, q); }
+    var bw = (W - 2 * P) / days, ih = H - 2 * P, bars = "", pts = [], lbl = "";
+    for (k = 1; k <= days; k++) {
+      var x = P + (k - 1) * bw, h = vals[k - 1] / max * ih, qy = H - P - quota[k - 1] / max * ih;
+      bars += '<rect x="' + (x + 2).toFixed(1) + '" y="' + (H - P - h).toFixed(1) + '" width="' + (bw - 4).toFixed(1) + '" height="' + h.toFixed(1) + '" style="fill:var(--accent,#7a5af8)"><title>' + t("dayTip").replace("{k}", k).replace("{v}", vals[k - 1]) + '</title></rect>';
+      pts.push((x + bw / 2).toFixed(1) + "," + qy.toFixed(1));
+      if (k === 1 || k % 5 === 0) lbl += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" style="fill:currentColor;opacity:.7">' + k + '</text>';
+    }
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Kelime-i tevhid günlük grafik">' +
+      '<line x1="' + P + '" y1="' + (H - P) + '" x2="' + (W - P) + '" y2="' + (H - P) + '" style="stroke:currentColor;opacity:.3"/>' +
+      bars + '<polyline points="' + pts.join(" ") + '" fill="none" stroke="#e0712a" stroke-width="2" stroke-dasharray="4 3"/>' + lbl + '</svg>';
+    var pct = Math.min(100, Math.round(sum / 99000 * 100));
+    return '<details class="izahat"><summary>' + t("chartTitle") + '</summary><div class="izahat-body">' + svg +
+      '<p class="note">' + t("chartNote").replace("{s}", sum.toLocaleString("fr-FR")).replace("{p}", pct) + '</p></div></details>';
+  }
+  function backupHTML() { return '<div class="check"><label>' + t("bkTitle") + '</label></div><p class="note">' + t("bkNote") + '</p><textarea id="bk-text" rows="4" style="width:100%"></textarea><div class="addrow"><button id="bk-export">' + t("bkExport") + '</button> <button id="bk-copy">' + t("bkCopy") + '</button> <button id="bk-restore">' + t("bkRestore") + '</button></div><p class="note" id="bk-msg"></p>'; }
+  function dayAllDone(k) { var L = list().filter(function (it) { return isVis(it.id); }); if (!L.length) return false; var sk = load(k); return L.every(function (it) { return itemDone(k, sk, it); }); }
+  function streakN() { var k = current, n = 0; if (!dayAllDone(k)) k = k - 1; while (k >= 1 && dayAllDone(k)) { n++; k--; } return n; }
+  function streakHTML() { var n = streakN(); return '<p class="streak" style="font-weight:700;margin:4px 0 10px">' + t("streak").replace("{n}", n) + '</p>'; }
+  function hatQuota(n, d, i) { return Math.floor(n / d) + (i <= n % d ? 1 : 0); }
+  function hatSplit(n, d) { var q = Math.floor(n / d), r = n % d, parts = []; if (r) parts.push(t("hsPart").replace("{c}", r).replace("{x}", q + 1)); if (d - r) parts.push(t("hsPart").replace("{c}", d - r).replace("{x}", q)); return parts.join(" · "); }
+  function hatToday(h) { var i = current - (h.start || 1) + 1; if (i < 1 || i > h.d) return 0; return hatQuota(h.n, h.d, i); }
+  function shareHTML() { return '<div class="check"><label>' + t("shareTitle") + '</label></div><p class="note"><a href="https://wa.me/?text=' + encodeURIComponent(t("shareMsg") + (location.href || "")) + '" target="_blank" rel="noopener">' + t("shareWa") + '</a> · <button id="sh-copy" type="button">' + t("shareCopy") + '</button>' + (VIDEO_URL ? ' · <a href="' + VIDEO_URL + '" target="_blank" rel="noopener">Video anlatım</a>' : '') + '</p>'; }
+  function bigHTML() { var on = localStorage.getItem("recep-big") === "1"; var lbl = lang === "fr" ? "Gros caractères" : lang === "en" ? "Large text" : lang === "de" ? "Große Schrift" : "Büyük yazı"; return '<div class="bigrow"><button id="big-toggle" type="button">' + lbl + ' : ' + (on ? "oui" : "non") + '</button></div>'; }
+  function gregText() { var loc = { tr: "tr-TR", fr: "fr-FR", de: "de-DE", en: "en-GB" }[lang] || "tr-TR"; var g = new Date(2026, 11, 10 + (current - 1)); return g.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
   function chk(k, label, s) {
-    return '<label class="check"><input type="checkbox" data-check="' + k + '"' + (s[k] ? " checked" : "") + '> <span>' + label + '</span></label>';
+    return '<label class="check' + (s[k] ? " is-struck" : "") + '"><input type="checkbox" data-check="' + k + '"' + (s[k] ? " checked" : "") + '> <span>' + label + '</span></label>';
   }
 
   function counterHTML(it, s) {
@@ -528,6 +569,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     document.getElementById("t-othersnote").textContent = t("othersNote");
     document.getElementById("t-foot").textContent = t("foot");
     document.getElementById("cal-btn").textContent = t("cal");
+    document.getElementById("sum-btn").textContent = lang === "fr" ? "Résumé" : lang === "en" ? "Summary" : lang === "de" ? "Zusammenfassung" : "Özet";
     document.getElementById("zik-close").textContent = t("close");
     var le = document.getElementById("lang"); if (le) le.value = lang;
     document.getElementById("t-others").parentNode.hidden = true;
@@ -550,6 +592,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   }
 
   function renderDay() {
+    app.classList.toggle("bigtext", localStorage.getItem("recep-big") === "1");
     var s = load(current), dec = decade(current), html = "";
 
     html += '<section class="card fold-card" id="sec-sureler"><details class="fold" data-fold="sureler"' + foldAttr("sureler") + '><summary><h2 class="fold-h' + '' + '">' + t("sureler") + ' <small' + (s.yasin && s.mulk && s.vakia ? ' style="color:#2e9e5b;font-weight:700"' : '') + '>' + t("yapildi") + '</small></h2>' + (s.yasin && s.mulk && s.vakia ? '<span class="fold-check">✓</span>' : '') + '</summary>' +
@@ -578,8 +621,10 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       html += '<section class="card fold-card" id="sec-' + it.id + '"><details class="fold" data-fold="' + it.id + '"' + foldAttr(it.id) + '><summary><h2 class="fold-h' + ((itemDone(current, s, it) && styleCfg().strike) || s["flag_" + it.id] ? ' is-struck' : '') + '">' + it.label + '</h2>' + (itemDone(current, s, it) ? '<span class="fold-prog" style="color:#2e9e5b;font-weight:700">' + it.n + ' / ' + it.n + '</span><span class="fold-check">✓</span>' : '<span class="fold-prog">' + shownVal(current, s, it.id) + ' / ' + it.n + '</span>') + '</summary>';
       if (it.id === "tevhid") html += '<p class="note">' + t("tevhidNote") + '</p>';
       html += counterHTML(it, s);
+      
       if (it.id === "ayetelkursi") { html += '<p class="note">' + t("hatim") + ' ' + cyc("ayetelkursi") + '</p>'; }
-      if (it.id === "tevhid") { html += '<p class="note">' + t("total") + ' ' + sum + ' / 99 000 · ' + t("remain") + ' ' + Math.max(0, 99000 - sum).toLocaleString("fr-FR") + (sum >= 99000 ? ' <span class="done-badge">V ' + t("done") + '</span>' : '') + '</p>'; if (current === 27 && sum < 99000) html += '<p class="day27">Okunacak kalan : ' + Math.max(0, 99000 - sum).toLocaleString("tr-TR") + '</p>'; if (tevT(current) < 1200 && current <= 87) html += '<p class="day27">Dikkat : bugün yalnızca ' + tevT(current) + ' okunacak.</p>'; html += '<p class="note">Fazlalık : ' + Math.max(0, tevEff(current) - tevT(current)) + '</p>'; if (sum >= 99000) fireConfetti("tev99000"); }
+      if (it.id === "hallel") { html += '<div class="izahat-row"><button type="button" class="qbtn" data-izahat="1" aria-label="İzahat">?</button></div>'; }
+      if (it.id === "tevhid") { html += '<p class="note">' + t("total") + ' ' + sum + ' / 99 000 · ' + t("remain") + ' ' + Math.max(0, 99000 - sum).toLocaleString("fr-FR") + (sum >= 99000 ? ' <span class="done-badge">V ' + t("done") + '</span>' : '') + '</p>'; if (current === 27 && sum < 99000) html += '<p class="day27">Okunacak kalan : ' + Math.max(0, 99000 - sum).toLocaleString("tr-TR") + '</p>'; if (tevT(current) < 1200 && current <= 87) html += '<p class="day27">Dikkat : bugün yalnızca ' + tevT(current) + ' okunacak.</p>'; if (tevEff(current) - tevT(current) > 0) html += '<p class="note">Fazlalık : ' + (tevEff(current) - tevT(current)) + '</p>'; if (sum >= 99000) fireConfetti("tev99000"); html += tevChartHTML(); }
       html += '</details></section>';
     }
 
@@ -619,7 +664,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       '</details></section>';
     document.getElementById("cards").dataset.fold = sc.fold ? "on" : "off";
     var keepY = window.scrollY;
-    document.getElementById("cards").innerHTML = fastHTML + html + hatimCard() + juzCard() + notesHTML + sett.replace('<div class="genel-slot"></div>', alertHTML() + monthHTML + styleHTML + langHTML);
+    document.getElementById("cards").innerHTML = fastHTML + html + hatimCard() + juzCard() + notesHTML + sett.replace('<div class="genel-slot"></div>', alertHTML() + monthHTML + styleHTML + langHTML + streakHTML() + shareHTML() + bigHTML() + backupHTML());
     (function () { var cc = document.getElementById("cards"); var fat = document.getElementById("sec-fatiha"); if (fat) { var fo = getOrder(), fi = fo.indexOf("fatiha"), ref = null, kids = [].slice.call(cc.children); for (var q = 0; q < kids.length; q++) { var m = /^sec-(.+)$/.exec(kids[q].id || ""); if (!m || ["fatiha", "tevhid", "namaz", "sureler"].indexOf(m[1]) >= 0) continue; if (fo.indexOf(m[1]) > fi) { ref = kids[q]; break; } } if (ref) cc.insertBefore(fat, ref); else { var dn = document.getElementById("day-notes"); cc.insertBefore(fat, dn || null); } } (function () { ["sec-fatiha", "sec-tevhid", "sec-namaz", "sec-sureler"].forEach(function (id) { var el = document.getElementById(id); if (el) cc.insertBefore(el, cc.firstChild); }); })(); })();
     window.scrollTo(0, keepY);
     (function () { var n = document.getElementById("sec-namaz"); if (n) n.parentNode.insertBefore(n, n.parentNode.firstChild); var b = document.getElementById("day-extra"); if (b) b.parentNode.insertBefore(b, b.parentNode.firstChild); })();
@@ -627,6 +672,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     var done = 0, all = L.length + (mi === 0 ? 1 : 0);
     L.forEach(function (it) { if (itemDone(current, s, it)) done++; });
     if (s.namaz) done++;
+    document.getElementById("greg-top").textContent = gregText();
     document.getElementById("progress").textContent = done + " / " + all + " " + t("done");
     if (done === all) fireConfetti("day" + current);
 
@@ -682,8 +728,25 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       return it.label + ' ' + shownVal(d, s, it.id) + '/' + it.n + (itemDone(d, s, it) ? ' ✓' : '');
     }).join(' · ');
   }
+  function summaryHTML() {
+    var lang2 = lang, from = Math.max(1, current - 6), title = (lang2 === "fr" ? "Résumé" : lang2 === "en" ? "Summary" : lang2 === "de" ? "Zusammenfassung" : "Özet") + " (" + from + "–" + current + ")";
+    var rows = list().filter(function (it) { return isVis(it.id); }).map(function (it) { var sum = 0; for (var k = from; k <= current; k++) sum += getVal(load(k), it.id); return '<li>' + it.label + ' : ' + sum + '</li>'; }).join("");
+    var full = 0, days = 0; for (var k2 = from; k2 <= current; k2++) { days++; if (dayAllDone(k2)) full++; }
+    var lbl = lang2 === "fr" ? "Jours complets" : lang2 === "en" ? "Complete days" : lang2 === "de" ? "Vollständige Tage" : "Tam tamamlanan gün";
+    return '<section class="card" style="margin-top:12px"><h3>' + title + '</h3><ul style="padding-left:18px;line-height:1.7">' + rows + '</ul><p class="note">' + lbl + ' : ' + full + ' / ' + days + '</p></section>';
+  }
+  function dayDateText(k) { var loc = { tr: "tr-TR", fr: "fr-FR", de: "de-DE", en: "en-GB" }[lang] || "tr-TR"; return new Date(2026, 11, 10 + (k - 1)).toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" }); }
+  function monthView() {
+    var vis = list().filter(function (it) { return isVis(it.id); }), rows = "";
+    for (var k = 1; k <= 30; k++) {
+      var sk = load(k), n = 0; vis.forEach(function (it) { if (itemDone(k, sk, it)) n++; });
+      rows += '<tr' + (k === current ? ' style="font-weight:700"' : '') + '><td>' + k + '</td><td>' + dayDateText(k) + '</td><td>' + n + ' / ' + vis.length + '</td></tr>';
+    }
+    return '<table class="monthtab" style="width:100%;border-collapse:collapse;font-size:14px"><tbody>' + rows + '</tbody></table>';
+  }
   function renderCal() {
-    var html = '<h2>' + t("calTitle") + '</h2><div class="cal">';
+    var html = '<h2>' + t("calTitle") + '</h2>';
+    html += '<div class="cal">';
     for (var d = 1; d <= 30; d++) {
       var tv = Math.min(tevEff(d), tevT(d)), pct = Math.min(100, Math.round(tv / tevT(d) * 100)), hue = 270 - 130 * pct / 100;
       var bg = pct > 0 ? 'background:hsl(' + hue + ' 60% 45%);color:#fff' : 'background:var(--card);color:var(--fg)';
@@ -709,7 +772,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   function hatimCard() {
     var L = hatimList(); if (!L.length) return '';
     var okN = L.filter(function (h) { return (h.done || 0) >= Math.ceil(h.n / h.d); }).length, all = okN === L.length;
-    var rows = L.map(function (h, i) { var done = h.done || 0, per = Math.ceil(h.n / h.d); return '<details class="fold" open><summary><strong>' + h.name + ' / gün</strong> · ' + done + ' / ' + per + '</summary><p class="note">Günlük: ' + per + ' · Okunacak: ' + Math.max(0, h.n - done) + '</p><div class="counter-btns"><button data-hatinc="' + i + '">+</button><button data-hatdec="' + i + '">−</button><button data-hatzero="' + i + '">Sıfırla</button></div></details>'; }).join("");
+    var rows = L.map(function (h, i) { var done = h.done || 0, per = hatToday(h); return '<details class="fold" open><summary><strong>' + h.name + ' / gün</strong> · ' + done + ' / ' + per + '</summary><p class="note">Günlük: ' + per + ' · ' + t("dagilim") + ': ' + hatSplit(h.n, h.d) + ' · Okunacak: ' + Math.max(0, h.n - done) + '</p><div class="counter-btns"><button data-hatinc="' + i + '">+</button><button data-hatdec="' + i + '">−</button><button data-hatzero="' + i + '">Sıfırla</button></div></details>'; }).join("");
     return '<section class="card" id="sec-hatim"' + (all ? ' style="background:rgba(46,158,91,.14)"' : '') + '><details class="fold" data-fold="hatim"' + foldAttr("hatim") + '><summary><h2 class="fold-h">Günlük Hatim <small>' + okN + ' / ' + L.length + '</small></h2></summary>' + rows + '</details></section>';
   }
   function hatimForm() {
@@ -903,15 +966,24 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   }, true);
 
   app.addEventListener("click", function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains("izm")) { e.target.remove(); return; }
     var mv = e.target.closest && e.target.closest("[data-mv]");
     if (mv) { e.preventDefault(); e.stopPropagation(); moveItem(mv.getAttribute("data-mv"), parseInt(mv.getAttribute("data-dir"), 10), mv.getAttribute("data-all") === "1"); return; }
     var b = e.target.closest("button");
     if (!b || b.disabled) return;
-    if (b.id === "hatim-add") { var hn = document.getElementById("hatim-name").value.trim(), hc = parseInt(document.getElementById("hatim-n").value, 10), hd = parseInt(document.getElementById("hatim-d").value, 10); if (hn && hc > 0 && hd > 0) { var HL = hatimList(); HL.push({ name: hn, n: hc, d: hd }); hatimSave(HL); renderDay(); } return; }
+    if (b.classList.contains("izm-x")) { var ovx = b.closest(".izm"); if (ovx) ovx.remove(); return; }
+    if (b.hasAttribute("data-izahat")) { var ov = document.createElement("div"); ov.className = "izm"; ov.innerHTML = '<div class="izm-box"><button type="button" class="izm-x" aria-label="Kapat">×</button><div class="izm-body">' + HALLEL_IZAHAT + '</div></div>'; app.appendChild(ov); return; }
+    if (b.id === "sum-btn") { var ovs = document.createElement("div"); ovs.className = "izm"; ovs.innerHTML = '<div class="izm-box"><button type="button" class="izm-x" aria-label="Kapat">×</button>' + summaryHTML() + '</div>'; app.appendChild(ovs); return; }
+    if (b.id === "big-toggle") { var bigOn = localStorage.getItem("recep-big") !== "1"; try { localStorage.setItem("recep-big", bigOn ? "1" : "0"); } catch (e) {} app.classList.toggle("bigtext", bigOn); renderDay(); return; }
+    if (b.id === "sh-copy") { var st = t("shareMsg") + (location.href || ""); if (navigator.clipboard) navigator.clipboard.writeText(st).catch(function () {}); return; }
+    if (b.id === "bk-export") { var bo = {}; for (var bi = 0; bi < localStorage.length; bi++) { var bk = localStorage.key(bi); if (bk && bk.indexOf("recep") === 0) bo[bk] = localStorage.getItem(bk); } document.getElementById("bk-text").value = JSON.stringify(bo); document.getElementById("bk-msg").textContent = t("bkCount").replace("{n}", Object.keys(bo).length); return; }
+    if (b.id === "bk-copy") { var bt = document.getElementById("bk-text"); bt.select(); if (navigator.clipboard) navigator.clipboard.writeText(bt.value).then(function () { document.getElementById("bk-msg").textContent = t("bkCopied"); }, function () { document.getElementById("bk-msg").textContent = t("bkCopyFail"); }); return; }
+    if (b.id === "bk-restore") { var bm = document.getElementById("bk-msg"); try { var bd = JSON.parse(document.getElementById("bk-text").value), bn = 0; Object.keys(bd).forEach(function (k) { if (k.indexOf("recep") === 0 && typeof bd[k] === "string") { localStorage.setItem(k, bd[k]); bn++; } }); bm.textContent = t("bkRestored").replace("{n}", bn); renderDay(); } catch (err) { bm.textContent = t("bkBad"); } return; }
+    if (b.id === "hatim-add") { var hn = document.getElementById("hatim-name").value.trim(), hc = parseInt(document.getElementById("hatim-n").value, 10), hd = parseInt(document.getElementById("hatim-d").value, 10); if (hn && hc > 0 && hd > 0) { var HL = hatimList(); HL.push({ name: hn, n: hc, d: hd, start: current }); hatimSave(HL); renderDay(); } return; }
     if (b.id === "sur-add") { var sn = document.getElementById("sur-name").value.trim(); if (sn) { var cs = cfgGet(); cs.surs = (cs.surs || []).concat([sn]); cfgSave(cs); renderDay(); } return; }
     if (b.dataset.surdel !== undefined) { var cs2 = cfgGet(); cs2.surs = (cs2.surs || []).filter(function (x, i) { return i !== parseInt(b.dataset.surdel, 10); }); cfgSave(cs2); renderDay(); return; }
     var hk = b.dataset.hatinc !== undefined ? "inc" : b.dataset.hatdec !== undefined ? "dec" : b.dataset.hatzero !== undefined ? "zero" : null;
-    if (hk) { var HL3 = hatimList(), he = HL3[parseInt(b.dataset.hatinc !== undefined ? b.dataset.hatinc : b.dataset.hatdec !== undefined ? b.dataset.hatdec : b.dataset.hatzero, 10)]; if (he) { var prevD = he.done || 0, perD = Math.ceil(he.n / he.d); he.done = hk === "inc" ? Math.min(he.n, prevD + 1) : hk === "dec" ? Math.max(0, prevD - 1) : 0; if (hk === "inc" && he.done % perD === 0 && he.done > prevD) { try { if (navigator.vibrate) navigator.vibrate([250]); } catch (e) {} } hatimSave(HL3); renderDay(); } return; }
+    if (hk) { var HL3 = hatimList(), he = HL3[parseInt(b.dataset.hatinc !== undefined ? b.dataset.hatinc : b.dataset.hatdec !== undefined ? b.dataset.hatdec : b.dataset.hatzero, 10)]; if (he) { var prevD = he.done || 0, perD = hatToday(he); he.done = hk === "inc" ? Math.min(he.n, prevD + 1) : hk === "dec" ? Math.max(0, prevD - 1) : 0; if (hk === "inc" && he.done % perD === 0 && he.done > prevD) { try { if (navigator.vibrate) navigator.vibrate([250]); } catch (e) {} } hatimSave(HL3); renderDay(); } return; }
     if (b.dataset.hatimdel !== undefined) { var HL2 = hatimList(); HL2.splice(parseInt(b.dataset.hatimdel, 10), 1); hatimSave(HL2); renderDay(); return; }
     if (b.dataset.juz) {
       var jz = getJuz(), jn = b.dataset.juz;

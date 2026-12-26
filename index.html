@@ -99,6 +99,10 @@ details p { font-size: 14px; }
 #cards .sett-fold > summary::before { display: inline-block !important; }
 .fold-h { display: block; flex: 1 1 auto; margin: 0; font-size: 16px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+.hacet-alert { overflow: hidden; white-space: nowrap; color: #d62828; font-weight: 700; margin: 0 0 8px; }
+.hacet-alert span { display: inline-block; animation: hacetMove 14s linear infinite; }
+@keyframes hacetMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .hacet-alert span { animation: none; } }
 .qbtn { width: 10px; height: 10px; border-radius: 50%; border: 0; padding: 0; background: var(--accent, #7a5af8); color: #fff; font-weight: 700; font-size: 8px; line-height: 10px; text-align: center; cursor: pointer; box-shadow: 0 0 0 0 rgba(122,90,248,.45); animation: qpulse 2.4s ease-out infinite; } @keyframes qpulse { 0% { box-shadow: 0 0 0 0 rgba(122,90,248,.45); } 70%, 100% { box-shadow: 0 0 0 4px rgba(122,90,248,0); } } @media (prefers-reduced-motion: reduce) { .qbtn { animation: none; } } .izahat-row { margin-top: 8px; } .izm { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; } .izm-box { background: var(--card, #fff); color: var(--fg, #111); max-width: 520px; width: 100%; max-height: 85vh; overflow: auto; border-radius: 12px; padding: 22px 16px 16px; position: relative; } .izm-x { position: absolute; top: 6px; right: 10px; background: none; border: 0; font-size: 26px; line-height: 1; color: var(--fg, #111); cursor: pointer; } .izm-body { font-size: 15px; line-height: 1.5; }
 #app.bigtext { zoom: 1.25; } .bigrow { margin: 6px 0; }
 .izahat { margin-top: 10px; } .izahat > summary { cursor: pointer; font-weight: 700; font-size: 15px; color: var(--accent, #7a5af8); list-style: none; display: flex; align-items: center; gap: 6px; } .izahat > summary::-webkit-details-marker { display: none; } .izahat > summary::before { content: "▸"; font-size: 14px; line-height: 1; flex-shrink: 0; } .izahat[open] > summary::before { content: "▾"; } .izahat-body { margin-top: 8px; line-height: 1.5; font-size: 15px; }
@@ -520,6 +524,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
   function hatToday(h) { var i = current - (h.start || 1) + 1; if (i < 1 || i > h.d) return 0; return hatQuota(h.n, h.d, i); }
   function shareHTML() { return '<div class="check"><label>' + t("shareTitle") + '</label></div><p class="note"><a href="https://wa.me/?text=' + encodeURIComponent(t("shareMsg") + (location.href || "")) + '" target="_blank" rel="noopener">' + t("shareWa") + '</a> · <button id="sh-copy" type="button">' + t("shareCopy") + '</button>' + (VIDEO_URL ? ' · <a href="' + VIDEO_URL + '" target="_blank" rel="noopener">Video anlatım</a>' : '') + '</p>'; }
   function bigHTML() { var on = localStorage.getItem("recep-big") === "1"; var lbl = lang === "fr" ? "Gros caractères" : lang === "en" ? "Large text" : lang === "de" ? "Große Schrift" : "Büyük yazı"; return '<div class="bigrow"><button id="big-toggle" type="button">' + lbl + ' : ' + (on ? "oui" : "non") + '</button></div>'; }
+  function hacetAlert() {
+    var T = [10, 20, 30].filter(function (x) { return x >= current; })[0];
+    if (!T) return '';
+    var left = T - current;
+    if (left > 3) return '';
+    var msg = lang === "fr" ? (left === 0 ? "Hâcet namazı aujourd'hui (jour " + T + ")" : "Hâcet namazı du jour " + T + " dans " + left + " jour(s)")
+                            : (left === 0 ? T + ". günün namazı bugün" : T + ". günün namazına " + left + " gün kaldı");
+    var gap = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
+    return '<div class="hacet-alert" role="status"><span>' + msg + gap + msg + gap + '</span></div>';
+  }
   function gregText() { var loc = { tr: "tr-TR", fr: "fr-FR", de: "de-DE", en: "en-GB" }[lang] || "tr-TR"; var g = new Date(2026, 11, 10 + (current - 1)); return g.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
   function chk(k, label, s) {
     return '<label class="check' + (s[k] ? " is-struck" : "") + '"><input type="checkbox" data-check="' + k + '"' + (s[k] ? " checked" : "") + '> <span>' + label + '</span></label>';
@@ -599,7 +613,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       chk("yasin", t("yasin"), s) + chk("mulk", t("mulk"), s) + chk("vakia", t("vakia"), s) + surRows(s) + '</details></section>';
 
     if (mi === 0) html += '<section class="card" id="sec-namaz"' + (decDone(dec) ? ' style="background:rgba(46,158,91,.14)"' : '') + '><details class="fold" data-fold="namaz"' + (decDone(dec) ? '' : ' open') + '><summary><h2 class="fold-h">' + t("namaz") + ' <small>' + dayLabel(current) + '</small></h2></summary>' +
-      '<details><summary>' + t("namazDetay") + '</summary><p class="note">' + t("namazDesc") + '</p></details>' +
+      hacetAlert() + '<details><summary>' + t("namazDetay") + '</summary><p class="note">' + t("namazDesc") + '</p></details>' +
       '<details><summary>' + t("niyet") + ' (Receb ' + DUA[dec].days + ')</summary>' +
       '<p class="arabic-ish"><strong>' + t("niyetLbl") + '</strong> ' + NIYET + '</p>' +
       '<p class="arabic-ish"><strong>' + t("duaLbl") + '</strong> ' + DUA[dec].text + '</p>' +
@@ -745,7 +759,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     return '<table class="monthtab" style="width:100%;border-collapse:collapse;font-size:14px"><tbody>' + rows + '</tbody></table>';
   }
   function renderCal() {
-    var html = '<h2>' + t("calTitle") + '</h2>';
+    var html = '<h2 style="display:flex;align-items:center;gap:10px;justify-content:space-between">' + t("calTitle") + ' <button type="button" id="cal-ez" style="font-size:13px;font-weight:700;padding:4px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer">Özet</button></h2>';
     html += '<div class="cal">';
     for (var d = 1; d <= 30; d++) {
       var tv = Math.min(tevEff(d), tevT(d)), pct = Math.min(100, Math.round(tv / tevT(d) * 100)), hue = 270 - 130 * pct / 100;
@@ -1014,6 +1028,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       if (settOpen) document.getElementById("sett-card").scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
+    if (b.id === "cal-ez") { var ovz = document.createElement("div"); ovz.className = "izm"; ovz.innerHTML = '<div class="izm-box"><button type="button" class="izm-x" aria-label="Kapat">×</button><h3 style="margin:0 0 10px">' + t("calTitle") + '</h3>' + monthView() + '</div>'; app.appendChild(ovz); return; }
     if (b.id === "cal-btn") {
       var cl = document.getElementById("cal");
       cl.hidden = !cl.hidden;

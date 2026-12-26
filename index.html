@@ -104,9 +104,15 @@ details p { font-size: 14px; }
 @keyframes hacetMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .hacet-alert span { animation: none; } }
 .hatim-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
-.qbtn { width: auto; height: auto; border: 0; padding: 0 2px; margin: 0; border-radius: 0; background: none; box-shadow: none; color: var(--accent, #7a5af8); font-weight: 700; font-size: 8px; line-height: 1; text-align: center; cursor: pointer; animation: none; }
+.qbtn { width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 1px solid var(--accent, #7a5af8); padding: 0; margin: 0; background: none; box-shadow: none; color: var(--accent, #7a5af8); font-weight: 700; font-size: 8px; line-height: 8px; text-align: center; cursor: pointer; animation: none; }
+.qbtn { position: relative; min-width: 0; min-height: 0; }
+.qbtn::after { content: ""; position: absolute; top: -12px; right: -12px; bottom: -12px; left: -12px; }
 #app.bigtext { zoom: 1.25; } .bigrow { margin: 6px 0; }
 .izahat { margin-top: 10px; } .izahat > summary { cursor: pointer; font-weight: 700; font-size: 15px; color: var(--accent, #7a5af8); list-style: none; display: flex; align-items: center; gap: 6px; } .izahat > summary::-webkit-details-marker { display: none; } .izahat > summary::before { content: "▸"; font-size: 14px; line-height: 1; flex-shrink: 0; } .izahat[open] > summary::before { content: "▾"; } .izahat-body { margin-top: 8px; line-height: 1.5; font-size: 15px; }
+.izm.izm-hal { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+.izm.izm-hal .izm-box { position: relative; background: var(--bg, #fff); color: var(--fg, #222); max-width: 480px; width: 100%; max-height: 80vh; overflow-y: auto; border-radius: 12px; padding: 14px 18px 18px; box-sizing: border-box; }
+.izm.izm-hal .izm-x { float: right; width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; margin: 0 0 4px 8px; border: 0; background: none; box-shadow: none; font-size: 24px; line-height: 32px; color: inherit; cursor: pointer; }
+.izm.izm-hal .izm-body { font-size: 15px; line-height: 1.5; }
 .fold-h.is-struck { text-decoration: line-through; opacity: 0.6; }
 .check.is-struck span { text-decoration: line-through; opacity: 0.6; }
 #cards summary { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -766,7 +772,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     return '<table class="monthtab" style="width:100%;border-collapse:collapse;font-size:14px"><tbody>' + rows + '</tbody></table>';
   }
   function renderCal() {
-    var html = '<h2 style="display:flex;align-items:center;gap:10px;justify-content:space-between">' + t("calTitle") + ' <button type="button" id="cal-ez" style="font-size:13px;font-weight:700;padding:4px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer">Özet</button></h2>';
+    var html = '<h2 style="display:flex;align-items:center;gap:10px;justify-content:space-between">' + t("calTitle") + ' <button type="button" id="cal-ez" style="font-size:13px;font-weight:700;padding:4px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer">Aylık Özet</button></h2>';
     html += '<div class="cal">';
     for (var d = 1; d <= 30; d++) {
       var tv = Math.min(tevEff(d), tevT(d)), pct = Math.min(100, Math.round(tv / tevT(d) * 100)), hue = 270 - 130 * pct / 100;
@@ -994,7 +1000,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     var b = e.target.closest("button");
     if (!b || b.disabled) return;
     if (b.classList.contains("izm-x")) { var ovx = b.closest(".izm"); if (ovx) ovx.remove(); return; }
-    if (b.hasAttribute("data-izahat")) { var ov = document.createElement("div"); ov.className = "izm"; ov.innerHTML = '<div class="izm-box"><button type="button" class="izm-x" aria-label="Kapat">×</button><div class="izm-body">' + HALLEL_IZAHAT + '</div></div>'; app.appendChild(ov); return; }
+    if (b.hasAttribute("data-izahat")) { var ov = document.createElement("div"); ov.className = "izm izm-hal"; ov.innerHTML = '<div class="izm-box"><button type="button" class="izm-x" aria-label="Kapat">×</button><div class="izm-body">' + HALLEL_IZAHAT + '</div></div>'; app.appendChild(ov); return; }
     if (b.id === "sum-btn") { var ovs = document.createElement("div"); ovs.className = "izm"; ovs.innerHTML = '<div class="izm-box"><button type="button" class="izm-x" aria-label="Kapat">×</button>' + summaryHTML() + '</div>'; app.appendChild(ovs); return; }
     if (b.id === "big-toggle") { var bigOn = localStorage.getItem("recep-big") !== "1"; try { localStorage.setItem("recep-big", bigOn ? "1" : "0"); } catch (e) {} app.classList.toggle("bigtext", bigOn); renderDay(); return; }
     if (b.id === "sh-copy") { var st = t("shareMsg") + (location.href || ""); if (navigator.clipboard) navigator.clipboard.writeText(st).catch(function () {}); return; }

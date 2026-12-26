@@ -788,12 +788,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     var rows = ((cfgGet().surs) || []).map(function (n, i) { return '<div class="check"><label>' + n + '</label> <button data-surdel="' + i + '">Sil</button></div>'; }).join("");
     return '<div class="check"><label>Günlük sureler</label></div>' + rows + '<div class="addrow"><input id="sur-name" type="text" placeholder="Sure adı"><button id="sur-add" class="primary">Ekle</button></div>';
   }
+  function hatDay(h, k) { return (h.days && h.days[k]) || 0; }
   function hatimList() { try { var v = JSON.parse(localStorage.getItem("recep-hatim") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   function hatimSave(v) { try { localStorage.setItem("recep-hatim", JSON.stringify(v)); } catch (e) {} }
   function hatimCard() {
     var L = hatimList(); if (!L.length) return '';
     var okN = L.filter(function (h) { return (h.done || 0) >= Math.ceil(h.n / h.d); }).length, all = okN === L.length;
-    var rows = L.map(function (h, i) { var done = h.done || 0, per = hatToday(h); return '<details class="fold" open><summary><strong>' + h.name + ' / gün</strong> · ' + done + ' / ' + per + '</summary><p class="note hatim-line">Günlük ' + per + ' · ' + t("dagilim") + ' ' + hatSplit(h.n, h.d) + ' · Kalan ' + Math.max(0, h.n - done) + '</p><div class="counter-btns"><button data-hatinc="' + i + '">+</button><button data-hatdec="' + i + '">−</button><button data-hatzero="' + i + '">Sıfırla</button></div></details>'; }).join("");
+    var rows = L.map(function (h, i) { var done = h.done || 0, per = hatToday(h), dayN = hatDay(h, current); return '<details class="fold" open><summary><strong>' + h.name + ' / gün</strong> · ' + dayN + ' / ' + per + '</summary><p class="note hatim-line">Günlük ' + per + ' · ' + t("dagilim") + ' ' + hatSplit(h.n, h.d) + ' · Kalan ' + Math.max(0, h.n - done) + ' · Toplam ' + done + '</p><div class="counter-btns"><button data-hatinc="' + i + '">+</button><button data-hatdec="' + i + '">−</button><button data-hatzero="' + i + '">Sıfırla</button></div></details>'; }).join("");
     return '<section class="card" id="sec-hatim"' + (all ? ' style="background:rgba(46,158,91,.14)"' : '') + '><details class="fold" data-fold="hatim"' + foldAttr("hatim") + '><summary><h2 class="fold-h">Günlük Hatim <small>' + okN + ' / ' + L.length + '</small></h2></summary>' + rows + '</details></section>';
   }
   function hatimForm() {
@@ -1004,7 +1005,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     if (b.id === "sur-add") { var sn = document.getElementById("sur-name").value.trim(); if (sn) { var cs = cfgGet(); cs.surs = (cs.surs || []).concat([sn]); cfgSave(cs); renderDay(); } return; }
     if (b.dataset.surdel !== undefined) { var cs2 = cfgGet(); cs2.surs = (cs2.surs || []).filter(function (x, i) { return i !== parseInt(b.dataset.surdel, 10); }); cfgSave(cs2); renderDay(); return; }
     var hk = b.dataset.hatinc !== undefined ? "inc" : b.dataset.hatdec !== undefined ? "dec" : b.dataset.hatzero !== undefined ? "zero" : null;
-    if (hk) { var HL3 = hatimList(), he = HL3[parseInt(b.dataset.hatinc !== undefined ? b.dataset.hatinc : b.dataset.hatdec !== undefined ? b.dataset.hatdec : b.dataset.hatzero, 10)]; if (he) { var prevD = he.done || 0, perD = hatToday(he); he.done = hk === "inc" ? Math.min(he.n, prevD + 1) : hk === "dec" ? Math.max(0, prevD - 1) : 0; if (hk === "inc" && he.done % perD === 0 && he.done > prevD) { try { if (navigator.vibrate) navigator.vibrate([250]); } catch (e) {} } hatimSave(HL3); renderDay(); } return; }
+    if (hk) { var HL3 = hatimList(), he = HL3[parseInt(b.dataset.hatinc !== undefined ? b.dataset.hatinc : b.dataset.hatdec !== undefined ? b.dataset.hatdec : b.dataset.hatzero, 10)]; if (he) { he.days = he.days || {}; var prevD = he.done || 0, perD = hatToday(he), dayPrev = hatDay(he, current), dayNow; if (hk === "inc") { dayNow = dayPrev + 1; he.done = Math.min(he.n, prevD + 1); } else if (hk === "dec") { dayNow = Math.max(0, dayPrev - 1); he.done = Math.max(0, prevD - (dayPrev - dayNow)); } else { dayNow = 0; he.done = Math.max(0, prevD - dayPrev); } he.days[current] = dayNow; if (hk === "inc" && dayNow === perD && perD > 0) { try { if (navigator.vibrate) navigator.vibrate([250]); } catch (e) {} } hatimSave(HL3); renderDay(); } return; }
     if (b.dataset.hatimdel !== undefined) { var HL2 = hatimList(); HL2.splice(parseInt(b.dataset.hatimdel, 10), 1); hatimSave(HL2); renderDay(); return; }
     if (b.dataset.juz) {
       var jz = getJuz(), jn = b.dataset.juz;

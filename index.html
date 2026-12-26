@@ -1001,7 +1001,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
     if (!b || b.disabled) return;
     if (b.classList.contains("izm-x")) { var ovx = b.closest(".izm"); if (ovx) ovx.remove(); return; }
     if (b.hasAttribute("data-izahat")) { var ov = document.createElement("div"); ov.className = "izm izm-hal"; ov.innerHTML = '<div class="izm-box"><button type="button" class="izm-x" aria-label="Kapat">×</button><div class="izm-body">' + HALLEL_IZAHAT + '</div></div>'; app.appendChild(ov); return; }
-    if (b.id === "sum-btn") { var ovs = document.createElement("div"); ovs.className = "izm"; ovs.innerHTML = '<div class="izm-box"><button type="button" class="izm-x" aria-label="Kapat">×</button>' + summaryHTML() + '</div>'; app.appendChild(ovs); return; }
+    if (b.id === "sum-btn") { var ovs = document.createElement("div"); ovs.className = "izm izm-hal"; ovs.innerHTML = '<div class="izm-box"><button type="button" class="izm-x" aria-label="Kapat">×</button>' + summaryHTML() + '</div>'; app.appendChild(ovs); return; }
     if (b.id === "big-toggle") { var bigOn = localStorage.getItem("recep-big") !== "1"; try { localStorage.setItem("recep-big", bigOn ? "1" : "0"); } catch (e) {} app.classList.toggle("bigtext", bigOn); renderDay(); return; }
     if (b.id === "sh-copy") { var st = t("shareMsg") + (location.href || ""); if (navigator.clipboard) navigator.clipboard.writeText(st).catch(function () {}); return; }
     if (b.id === "bk-export") { var bo = {}; for (var bi = 0; bi < localStorage.length; bi++) { var bk = localStorage.key(bi); if (bk && bk.indexOf("recep") === 0) bo[bk] = localStorage.getItem(bk); } document.getElementById("bk-text").value = JSON.stringify(bo); document.getElementById("bk-msg").textContent = t("bkCount").replace("{n}", Object.keys(bo).length); return; }
@@ -1042,7 +1042,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; }
       if (settOpen) document.getElementById("sett-card").scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
-    if (b.id === "cal-ez") { var ovz = document.createElement("div"); ovz.className = "izm"; ovz.innerHTML = '<div class="izm-box"><button type="button" class="izm-x" aria-label="Kapat">×</button><h3 style="margin:0 0 10px">' + t("calTitle") + '</h3>' + monthView() + '</div>'; app.appendChild(ovz); return; }
+    if (b.id === "cal-ez") { var ovz = document.createElement("div"); ovz.className = "izm izm-hal"; ovz.innerHTML = '<div class="izm-box"><button type="button" class="izm-x" aria-label="Kapat">×</button><h3 style="margin:0 0 10px">' + t("calTitle") + '</h3>' + monthView() + '</div>'; app.appendChild(ovz); return; }
     if (b.id === "cal-btn") {
       var cl = document.getElementById("cal");
       cl.hidden = !cl.hidden;
